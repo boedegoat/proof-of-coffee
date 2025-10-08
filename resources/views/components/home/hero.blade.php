@@ -1,10 +1,15 @@
 <div
-    class="w-full max-w-[937px] lg:w-[937px] flex flex-col justify-center items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6">
+    class="pt-16 sm:pt-20 md:pt-24 lg:pt-[216px] w-full max-w-[937px] lg:w-[937px] flex flex-col justify-center items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6">
     <div class="self-stretch rounded-[3px] flex flex-col justify-center items-center gap-4 sm:gap-5 md:gap-6 lg:gap-8">
         <div
             class="w-full max-w-[748.71px] lg:w-[748.71px] text-center flex justify-center flex-col text-[#37322F] text-[40px] sm:text-[50px] md:text-[80px] font-medium leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-24 font-serif px-2 sm:px-4 md:px-0">
-            <img src="{{ asset('images/poc-token.png') }}" alt="poc token logo" width="120" height="120"
-                class="mx-auto mb-6 md:-mt-6" />
+            <div class="mx-auto mb-6 md:-mt-6 relative inline-block">
+                <img src="{{ asset('images/poc-token.png') }}" alt="poc token logo" width="120" height="120" />
+                <div
+                    class="absolute font-serif bottom-2 tracking-wide -right-10 px-2 py-0.5 bg-white text-black rounded-full text-base font-semibold shadow-[0px_2px_4px_rgba(55,50,47,0.20)] border border-[rgba(255,255,255,0.12)]">
+                    +1 PoC Token
+                </div>
+            </div>
             <h1>
                 Premium coffee meets
                 <br />
