@@ -1,4 +1,4 @@
-<div class="w-full flex flex-col justify-center items-center gap-2" x-data="pricingSection()">
+<section class="w-full flex flex-col justify-center items-center gap-2" x-data="pricingSection()">
     {{-- Header Section --}}
     <div
         class="self-stretch px-6 md:px-24 py-12 md:py-16 border-b border-[rgba(55,50,47,0.12)] flex justify-center items-center gap-6">
@@ -13,22 +13,22 @@
                             stroke-linejoin="round" />
                     </svg>
                 </div>
-                <div
+                <p
                     class="text-center flex justify-center flex-col text-[#37322F] text-xs font-medium leading-3 font-sans">
                     Our Menu
-                </div>
+                </p>
             </div>
 
-            <div
+            <h3
                 class="self-stretch text-center flex justify-center flex-col text-[#49423D] text-3xl md:text-5xl font-medium leading-tight md:leading-[60px] font-serif tracking-wide">
                 Tech-themed coffee & donuts
-            </div>
+            </h3>
 
-            <div class="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
+            <p class="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
                 Premium coffee with lactose-free Oat milk by default.
                 <br />
                 Student-friendly pricing that won't break your budget.
-            </div>
+            </p>
         </div>
     </div>
 
@@ -100,19 +100,19 @@
                         {{-- Item Header --}}
                         <div class="self-stretch flex flex-col justify-start items-start gap-4 h-full">
                             <div class="self-stretch flex flex-col justify-start items-start gap-2">
-                                <div class="text-[rgba(55,50,47,0.90)] text-xl font-bold tracking-wide leading-7 font-serif"
-                                    x-text="item.name"></div>
-                                <div class="w-full text-[rgba(41,37,35,0.70)] text-sm font-normal leading-5 font-sans"
-                                    x-text="item.description"></div>
+                                <h4 class="text-[rgba(55,50,47,0.90)] text-xl font-bold tracking-wide leading-7 font-serif"
+                                    x-text="item.name"></h4>
+                                <p class="w-full text-[rgba(41,37,35,0.70)] text-sm font-normal leading-5 font-sans"
+                                    x-text="item.description"></p>
                             </div>
 
                             <div class="self-stretch flex flex-col justify-start items-start gap-2 mt-auto">
                                 <div class="flex flex-col justify-start items-start gap-1">
-                                    <div
+                                    <p
                                         class="relative h-[60px] flex items-center text-[#37322F] text-4xl font-medium leading-[60px] font-serif">
                                         <span x-text="item.pricePrefix ? item.pricePrefix : ''"></span>
                                         Rp <span x-text="formatPrice(item.price)"></span>
-                                    </div>
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -202,4 +202,4 @@
             }
         </script>
     @endpush
-</div>
+</section>

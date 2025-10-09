@@ -4,7 +4,7 @@
             <header class="mb-8">
                 <h1 class="text-[#49423D] font-serif text-3xl md:text-4xl font-medium tracking-wide">
                     Terms & Conditions</h1>
-                <p class="text-[#605A57] text-sm md:text-base mt-3">Effective Date: October 2025<br />Last Updated:
+                <p class="text-[#605A57]/80 text-sm mt-3">Effective Date: October 2025<br />Last Updated:
                     October 2025</p>
             </header>
 

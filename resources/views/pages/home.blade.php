@@ -1,4 +1,4 @@
-<x-layout.app>
+<x-layout.app title="Proof of Coffee - The first coffee with blockchain rewards">
     <x-home.hero />
     <x-home.pricing />
     <x-home.faq />
