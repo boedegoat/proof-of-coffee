@@ -1,4 +1,4 @@
-<div class="w-full border-b border-[rgba(55,50,47,0.12)] flex flex-col justify-center items-center"
+<section class="w-full border-b border-[rgba(55,50,47,0.12)] flex flex-col justify-center items-center"
     x-data="testimonialsSection()" x-init="init()">
     {{-- Header Section (optional placeholder to match structure) --}}
 
@@ -15,15 +15,15 @@
                 /> --}}
                 <div
                     class="flex-1 px-6 py-6 shadow-[0px_0px_0px_0.75px_rgba(50,45,43,0.12)] overflow-hidden flex flex-col justify-start items-start gap-6 shadow-none pb-0 pt-0">
-                    <div class="self-stretch justify-start flex flex-col text-[#49423D] text-2xl md:text-[32px] font-medium leading-10 md:leading-[42px] font-sans h-[200px] md:h-[210px] overflow-hidden line-clamp-5 transition-all duration-700 ease-in-out tracking-tight"
+                    <p class="self-stretch justify-start flex flex-col text-[#49423D] text-2xl md:text-[32px] font-medium leading-10 md:leading-[42px] font-sans h-[200px] md:h-[210px] overflow-hidden line-clamp-5 transition-all duration-700 ease-in-out tracking-tight"
                         :style="{ filter: isTransitioning ? 'blur(4px)' : 'blur(0px)', transition: 'filter 0.7s ease-in-out' }"
-                        x-text="testimonials[activeTestimonial].quote"></div>
+                        x-text="testimonials[activeTestimonial].quote"></p>
                     <div class="self-stretch flex flex-col justify-start items-start gap-1 transition-all duration-700 ease-in-out"
                         :style="{ filter: isTransitioning ? 'blur(4px)' : 'blur(0px)', transition: 'filter 0.7s ease-in-out' }">
-                        <div class="self-stretch justify-center flex flex-col text-[rgba(73,66,61,0.90)] text-lg font-medium leading-[26px] font-sans"
-                            x-text="testimonials[activeTestimonial].name"></div>
-                        <div class="self-stretch justify-center flex flex-col text-[rgba(73,66,61,0.70)] text-lg font-medium leading-[26px] font-sans"
-                            x-text="testimonials[activeTestimonial].company"></div>
+                        <p class="self-stretch justify-center flex flex-col text-[rgba(73,66,61,0.90)] text-lg font-medium leading-[26px] font-sans"
+                            x-text="testimonials[activeTestimonial].name"></p>
+                        <p class="self-stretch justify-center flex flex-col text-[rgba(73,66,61,0.70)] text-lg font-medium leading-[26px] font-sans"
+                            x-text="testimonials[activeTestimonial].company"></p>
                     </div>
                 </div>
             </div>
@@ -118,4 +118,4 @@
             }
         </script>
     @endpush
-</div>
+</section>

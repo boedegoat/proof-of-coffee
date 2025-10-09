@@ -1,16 +1,15 @@
-<div class="w-full flex justify-center items-start" x-data="faqSection()">
+<section class="w-full flex justify-center items-start" x-data="faqSection()">
     <div class="flex-1 px-4 md:px-12 py-16 md:py-20 flex flex-col lg:flex-row justify-start items-start gap-6 lg:gap-12">
         {{-- Left Column - Header --}}
         <div class="w-full lg:flex-1 flex flex-col justify-center items-start gap-4 lg:py-5">
-            <div
-                class="w-full flex flex-col justify-center text-[#49423D] font-medium font-serif text-5xl tracking-wide">
+            <h3 class="w-full flex flex-col justify-center text-[#49423D] font-medium font-serif text-5xl tracking-wide">
                 Frequently Asked Questions
-            </div>
-            <div class="w-full text-[#605A57] text-base font-normal leading-7 font-sans">
+            </h3>
+            <p class="w-full text-[#605A57] text-base font-normal leading-7 font-sans">
                 Learn about our blockchain rewards,
                 <br class="hidden md:block" />
                 menu options, and student benefits.
-            </div>
+            </p>
         </div>
 
         {{-- Right Column - FAQ Items --}}
@@ -21,8 +20,8 @@
                         <button @click="toggleItem(index)"
                             class="w-full px-5 py-[18px] flex justify-between items-center gap-5 text-left hover:bg-[rgba(73,66,61,0.02)] transition-colors duration-200"
                             :aria-expanded="isOpen(index)">
-                            <div class="flex-1 text-[#49423D] text-base font-medium leading-6 font-sans"
-                                x-text="item.question"></div>
+                            <h4 class="flex-1 text-[#49423D] text-base font-medium leading-6 font-sans"
+                                x-text="item.question"></h4>
                             <div class="flex justify-center items-center">
                                 <svg class="w-6 h-6 text-[rgba(73,66,61,0.60)] transition-transform duration-300 ease-in-out"
                                     :class="isOpen(index) ? 'rotate-180' : 'rotate-0'" width="24" height="24"
@@ -35,8 +34,8 @@
 
                         <div class="overflow-hidden transition-all duration-300 ease-in-out"
                             :class="isOpen(index) ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'">
-                            <div class="px-5 pb-[18px] text-[#605A57] text-sm font-normal leading-6 font-sans"
-                                x-text="item.answer"></div>
+                            <p class="px-5 pb-[18px] text-[#605A57] text-sm font-normal leading-6 font-sans"
+                                x-text="item.answer"></p>
                         </div>
                     </div>
                 </template>
@@ -84,4 +83,4 @@
             }
         </script>
     @endpush
-</div>
+</section>
