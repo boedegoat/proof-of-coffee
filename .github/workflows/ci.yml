@@ -1,0 +1,84 @@
+name: CI — Build, Lint, Test (Laravel + Vite)
+
+on:
+  push:
+    branches: ["main", "staging", "frontend", "backend", "docker-setup"]
+  pull_request:
+    branches: ["main", "staging"]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: testing
+      # Sesuaikan bila kamu butuh locale/timezone khusus
+      # TZ: Asia/Jakarta
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ========= PHP / Composer =========
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, intl, pcntl, pdo, sqlite, pdo_sqlite, bcmath, fileinfo
+          coverage: none
+
+      - name: Validate composer.json / composer.lock
+        run: composer validate --no-interaction
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.composer/cache
+            vendor
+          key: composer-${{ runner.os }}-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            composer-${{ runner.os }}-
+
+      - name: Install PHP dependencies (no dev platform reqs)
+        run: composer install --no-progress --prefer-dist --no-interaction
+
+      # ========= Node / Vite =========
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Cache Node
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules
+          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            npm-${{ runner.os }}-
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Build frontend assets (Vite)
+        run: npm run build
+
+      # ========= Laravel App Key & .env (Testing) =========
+      - name: Prepare .env (testing)
+        run: |
+          cp .env.example .env
+          php artisan key:generate --force
+          # Pakai SQLite untuk test agar simpel & cepat
+          printf "\nDB_CONNECTION=sqlite\nDB_DATABASE=${{ github.workspace }}/database/database.sqlite\n" >> .env
+          mkdir -p database
+          touch database/database.sqlite
+
+      # Jika butuh migrasi untuk test, buka komentar 2 langkah di bawah:
+      # - name: Run migrations
+      #   run: php artisan migrate --force
+
+      # ========= Test =========
+      - name: Run PHPUnit
+        run: php artisan test --no-interaction --env=testing
