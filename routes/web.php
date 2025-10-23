@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MailController;
+use Illuminate\Http\Request;
 
 Route::get('/', function () {
   return view('pages.home');
@@ -27,3 +29,5 @@ Route::post('/register', function (Request $r) {
     // TODO: ganti dengan logic register
     return back()->with('status', 'Register form submitted');
 });
+
+Route::get("/send-mail", [MailController::class, "index"]);
