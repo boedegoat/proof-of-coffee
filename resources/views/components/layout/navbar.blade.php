@@ -11,7 +11,7 @@
           </div>
         </a>
 
-        <a href="{{ url('/#') }}" class="text-sm font-medium text-neutral-700 hover:text-neutral-900 hover:underline">
+        <a href="{{ url('/order') }}" class="text-sm font-medium text-neutral-700 hover:text-neutral-900 hover:underline">
           Order
         </a>
         <a href="{{ url('/#') }}" class="text-sm font-medium text-neutral-700 hover:text-neutral-900 hover:underline">
