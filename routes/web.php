@@ -32,15 +32,15 @@ Route::post('/register', function (Request $r) {
 
 Route::get('/order', function () {
     $products = collect([
-        (object)['id'=>1,'name'=>'Americano','description'=>'Bold espresso with hot water.','price'=>25000,'stock'=>12,'image'=>null],
-        (object)['id'=>2,'name'=>'Latte','description'=>'Espresso with silky steamed milk.','price'=>32000,'stock'=>7,'image'=>null],
-        (object)['id'=>3,'name'=>'Cappuccino','description'=>'Espresso, foam and milk.','price'=>30000,'stock'=>5,'image'=>null],
-        (object)['id'=>4,'name'=>'Mocha','description'=>'Chocolate + espresso + milk.','price'=>35000,'stock'=>5,'image'=>null],
-        (object)['id'=>5,'name'=>'Cold Brew','description'=>'12h slow brewed coffee.','price'=>28000,'stock'=>3,'image'=>null],
-        (object)['id'=>6,'name'=>'Croissant','description'=>'Buttery, flaky pastry.','price'=>18000,'stock'=>10,'image'=>null],
+        (object)['id'=>1,'name'=>'Root Access','description'=>'Bold and energizing classic Americano coffee.','price'=>10000,'image'=>'rootaccess.jpg'],
+        (object)['id'=>2,'name'=>'Arencrypt','description'=>'Creamy palm sugar coffee with Oatside milk, naturally sweet.','price'=>15000,'image'=>'arencrypt.jpg'],
+        (object)['id'=>3,'name'=>'Buffer Overflow','description'=>'Ice cream coffee with a refreshing and sweet cold sensation.','price'=>20000,'image'=>'bufferoverflow.jpg'],
+        (object)['id'=>4,'name'=>'Chocolate Debug','description'=>'Donuts with a rich, sweet chocolate flavor and topped with icing.','price'=>7000,'image'=>'chocolatedebug.jpg'],
+        (object)['id'=>5,'name'=>'Blocknut','description'=>'A donut topped with crunchy chocolate and peanuts.','price'=>7000,'image'=>'blocknut.jpg'],
+        (object)['id'=>6,'name'=>'Powder Proof','description'=>'Donuts sprinkled with powdered sugar.','price'=>7000,'image'=>'powderproof.jpg'],
+        (object)['id'=>7,'name'=>'Cheese Chain','description'=>'Donuts with grated cheese and milk cream.','price'=>7000,'image'=>'cheesechain.jpg'],
     ]);
-
-    return view('pages.order', compact('products'));
+    return view('pages.order', compact('products'));  
 })->name('order');
 
 /* untuk kalau sudah jadi database

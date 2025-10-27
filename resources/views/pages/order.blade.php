@@ -93,18 +93,24 @@
       <div class="products-grid">
         @foreach($products as $product)
           @php
-            $img = $product->image ?? null;
-            $isUrl = $img && filter_var($img, FILTER_VALIDATE_URL);
-            if ($img && !$isUrl) {
-              try { $img = \Illuminate\Support\Facades\Storage::url($img); } catch (\Throwable $e) {}
+          $raw = (string) ($product->image ?? '');
+          $img = null;
+          if ($raw !== '') {
+            if (filter_var($raw, FILTER_VALIDATE_URL)) {
+              $img = $raw;
+            } elseif (str_starts_with($raw, 'images/') || str_starts_with($raw, '/images/')) {
+              $img = asset(ltrim($raw, '/'));
+            } else {
+              $img = asset('images/'.ltrim($raw, '/'));
             }
-            $priceInt = (int) $product->price;
-          @endphp
-
+          }
+          $priceInt = (int) ($product->price ?? 0);
+        @endphp
           <div class="card border border-[#E0DEDB] product-card">
             <div class="aspect-square">
-              <img src="{{ $img ?: 'https://placehold.co/400x400/f5f5f5/999999?text=Product' }}"
-                   alt="{{ $product->name }}">
+              <img
+                src="{{ $img ?: 'https://placehold.co/400x400/f5f5f5/999999?text=Product' }}"
+                alt="{{ $product->name }}">
             </div>
 
             <div class="flex flex-col gap-3 flex-1">
