@@ -15,7 +15,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
+            'password' => ['required', 'confirmed'],
         ]);
 
         $user = User::create([
@@ -55,7 +55,8 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        // If authenticated via token, revoke it; if session-authenticated, token may be null
+        $request->user()?->currentAccessToken()?->delete();
         return response()->json(['message' => 'Logged out']);
     }
 }

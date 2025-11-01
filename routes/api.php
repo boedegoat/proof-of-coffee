@@ -9,13 +9,12 @@ use App\Http\Controllers\Api\OrderController;
 Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function () {
+// Products
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{product}', [ProductController::class, 'show']);
+
+Route::middleware(['require-bearer-token', 'auth:sanctum'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
-
-    // Products
-    Route::get('/products', [ProductController::class, 'index']);
-    Route::get('/products/{product}', [ProductController::class, 'show']);
-
     // Orders - user scoped
     Route::get('/orders', [OrderController::class, 'index']);
     Route::post('/orders', [OrderController::class, 'store']);

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -14,11 +15,13 @@ return new class extends Migration {
             $table->integer('unit_price_cents');
             $table->integer('quantity');
             $table->integer('line_total_cents');
-            $table->check("unit_price_cents >= 0");
-            $table->check("quantity > 0");
-            $table->check("line_total_cents >= 0");
             $table->timestamps();
         });
+
+        // Add PostgreSQL CHECK constraints
+        DB::statement("ALTER TABLE order_items ADD CONSTRAINT order_items_unit_price_cents_check CHECK (unit_price_cents >= 0)");
+        DB::statement("ALTER TABLE order_items ADD CONSTRAINT order_items_quantity_check CHECK (quantity > 0)");
+        DB::statement("ALTER TABLE order_items ADD CONSTRAINT order_items_line_total_cents_check CHECK (line_total_cents >= 0)");
     }
 
     public function down(): void

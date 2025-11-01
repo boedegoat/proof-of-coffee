@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -14,10 +15,12 @@ return new class extends Migration {
             $table->text('description')->nullable();
             $table->string('image_url')->nullable();
             $table->string('type', 20)->default('coffee');
-            $table->check("price_cents >= 0");
-            $table->check("type in ('coffee','donut','other')");
             $table->timestamps();
         });
+
+        // Add PostgreSQL CHECK constraints
+        DB::statement("ALTER TABLE products ADD CONSTRAINT products_price_cents_check CHECK (price_cents >= 0)");
+        DB::statement("ALTER TABLE products ADD CONSTRAINT products_type_check CHECK (type in ('coffee','donut','other'))");
     }
 
     public function down(): void

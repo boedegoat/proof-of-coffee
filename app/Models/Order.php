@@ -14,6 +14,8 @@ class Order extends Model
         'pickup_option',
         'pickup_at',
         'status',
+        'payment_method',
+        'payment_proof',
         'subtotal_cents',
         'total_cents',
     ];
