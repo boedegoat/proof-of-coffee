@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Wallet Info - Dashboard</title>
+        <style>
+            :root{
+                --bg:#FFFFFF;
+                --card:#FFFFFF;
+                --coffee:#6B4F3A;
+                --muted:#8B7355;
+                --accent:#6B4F3A;
+                --danger:#ff6b6b
+            }
+            *{box-sizing:border-box}
+            body{font-family:Inter,Segoe UI,Arial,sans-serif;margin:0;background:var(--bg);color:var(--coffee);padding:0}
+            /* Wider container so the main card is broader and centered on large desktop displays */
+            .container{max-width:1600px;margin:0 auto;padding:56px 120px}
+            h1{margin:0 0 8px;font-size:26px;color:var(--coffee)}
+            p.lead{margin:0 0 20px;color:var(--muted)}
+            /* single-column layout: main card will span the full container width (wider) */
+            .grid{display:grid;grid-template-columns:1fr;gap:56px}
+            .card{
+                background:var(--card);
+                padding:28px;
+                border-radius:14px;
+                box-shadow:0 8px 24px rgba(107, 79, 58, 0.08);
+                    border:2px solid #6B4F3A;
+                position:relative;
+            }
+            .wallet-info{display:flex;flex-direction:column;gap:16px}
+                .address{word-break:break-all;background:rgba(107, 79, 58, 0.04);padding:12px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(107, 79, 58, 0.3)}
+            .addr-text{font-family:monospace;font-size:14px;color:var(--coffee)}
+            .actions{display:flex;gap:10px}
+            .btn{background:transparent;border:1px solid var(--coffee);color:var(--coffee);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700;transition:all 0.2s ease}
+            .btn:hover{background:rgba(107, 79, 58, 0.04)}
+            .btn.ghost{color:var(--muted);border-color:rgba(107, 79, 58, 0.2)}
+            .balance{display:flex;gap:16px;align-items:center}
+            /* larger main balance to mimic screenshot scale at 100% */
+            .balance-main{font-size:48px;font-weight:800;line-height:1}
+            .balance-sub{color:var(--muted);font-size:14px}
+            .small{font-size:13px;color:var(--muted)}
+            .tx-list{width:100%;border-collapse:collapse;margin-top:8px}
+            .tx-list th,.tx-list td{padding:12px 8px;text-align:left;border-bottom:1px dashed rgba(255,255,255,0.03);font-size:14px}
+            .status-in{color:#7ee787}
+            .status-out{color:#ffb58b}
+            .right{margin-left:auto}
+            .top-row{display:flex;align-items:center;gap:12px}
+            @media(max-width:880px){.grid{grid-template-columns:1fr}.wallet-info{order:2}.container{padding:28px}}
+            .chip{background:rgba(107, 79, 58, 0.08);padding:7px 10px;border-radius:999px;font-size:13px;color:var(--coffee)}
+            .meta{display:flex;gap:8px;align-items:center}
+            .view-full{background:var(--coffee)!important;color:var(--bg)!important;font-weight:700}
+            /* NFT styles */
+            .nft-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:32px;margin-top:12px}
+            .nft-card{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border-radius:14px;padding:16px;min-height:260px;display:flex;flex-direction:column;gap:12px}
+            .nft-thumb{background:#2b2d30;border-radius:10px;height:180px;display:flex;align-items:center;justify-content:center;color:#9aa4b2;font-size:18px}
+            .nft-title{font-weight:700}
+            .nft-sub{color:var(--muted);font-size:13px}
+            .skeleton{background:rgba(107, 79, 58, 0.08);border-radius:10px;opacity:0.8}
+            .nft-actions{display:flex;justify-content:center;margin-top:12px}
+            .nft-list{display:flex;flex-direction:column;gap:12px}
+            .nft-list .nft-card{flex-direction:row;min-height:110px;padding:12px;align-items:center}
+            .nft-list .nft-thumb{height:96px;width:96px;border-radius:8px;flex:0 0 96px}
+            @media(max-width:1920px){.nft-grid{grid-template-columns:repeat(5,1fr)}}
+            @media(max-width:1440px){.nft-grid{grid-template-columns:repeat(4,1fr)}}
+            @media(max-width:1100px){.nft-grid{grid-template-columns:repeat(3,1fr)}}
+            @media(max-width:880px){.nft-grid{grid-template-columns:repeat(2,1fr)}}
+            @media(max-width:600px){.nft-grid{grid-template-columns:1fr}}
+        </style>
+</head>
+<body>
+        <div class="container">
+            <h1>Wallet Dashboard</h1>
+                    <div class="grid">
+                        <div class="card">
+                    <div class="wallet-info">
+                                <div class="top-row">
+                                    <div>
+                                        <div class="small">Connected Wallet</div>
+                                        <div style="display:flex;align-items:center;gap:8px;">
+                                            <div class="address" title="Click copy to copy address" style="flex:1;">
+                                                <div class="addr-text" id="walletAddress">0x—loading—</div>
+                                            </div>
+                                            <div class="actions">
+                                                <button class="btn" id="copyBtn">Copy</button>
+                                                <button class="btn ghost" id="refreshBtn">Refresh</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                        <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">
+                                            <div style="display:flex;align-items:center;gap:12px">
+                                                <div style="flex:1">
+                                                    <div style="display:flex;align-items:center;gap:12px">
+                                                        <div>
+                                                            <div class="small">Total Balance</div>
+                                                            <div class="balance">
+                                                                <div>
+                                                                    <div class="balance-main" id="balanceMain">—</div>
+                                                                    <div class="balance-sub" id="balanceUSD">—</div>
+                                                                </div>
+                                                                <div class="meta right">
+                                                                    <span class="chip" id="networkChip">Ethereum</span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+                                                            <button class="btn ghost" id="toggleHide">Hide</button>
+                                                            <button class="btn" id="actionsBtn">⋯</button>
+                                                            <button class="btn view-full" id="viewFullBtn" onclick="openFullDetails()">View Full Details</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div>
+                                                <div style="display:flex;align-items:center;gap:16px;margin-bottom:12px">
+                                                    <div style="display:flex;gap:12px;align-items:center">
+                                                        <button class="btn" id="tabTokens">Tokens</button>
+                                                        <button class="btn ghost" id="tabNFT">NFT</button>
+                                                    </div>
+                                                </div>
+
+                                                <div class="small">Balances by token</div>
+                                                <table style="width:100%;margin-top:8px;border-collapse:collapse">
+                                                    <thead style="display:none"></thead>
+                                                    <tbody id="tokensTbody"></tbody>
+                                                </table>
+                                                <div id="nftPlaceholder" style="display:none;margin-top:12px;color:var(--muted)">No NFTs in this sample. Connect a real wallet to see NFTs.</div>
+                                                <div id="nftGrid" style="display:none">
+                                                    <!-- NFT cards or skeletons will be rendered here -->
+                                                </div>
+                                            </div>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+        </div>
+
+        <script>
+                    // Sample data for the dashboard (ETH and USDT included)
+                    const sample = {
+                        address: '0x12Af34bC56dEf7890aBcDEf1234567890abCDef0',
+                        network: 'Ethereum',
+                        // tokens include market price and 24h change percent
+                        tokens: [
+                            {symbol:'ETH', name:'Ethereum', amount: 0.000337, price: 3875.40, change: +0.63, logo: '🟣'},
+                            {symbol:'USDT', name:'Tether', amount: 0, price: 1.00, change: +0.87, logo: '🟢'}
+                        ],
+                        // NFTs owned by the wallet. Empty array shows skeleton placeholders.
+                        nfts: [
+                            // Example NFT item format (uncomment to test):
+                            // {name: 'Proof of Coffee #1', collection: 'Proof of Coffee', amount: 1, image: 'https://via.placeholder.com/320'}
+                        ],
+                        txs: [
+                            {when: '2025-10-30 14:12', type: 'Received', amount: '+0.500 ETH', status: 'Completed'},
+                            {when: '2025-10-29 09:03', type: 'Sent', amount: '-0.120 ETH', status: 'Completed'},
+                            {when: '2025-10-25 18:21', type: 'Swap', amount: '-50 POC', status: 'Pending'}
+                        ]
+                    };
+
+            function formatUSD(n){
+                return '$' + Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+            }
+
+            function renderWallet(data){
+                document.getElementById('walletAddress').textContent = data.address;
+                document.getElementById('networkChip').textContent = data.network;
+
+                        // calculate total USD across tokens
+                        const totalUSD = data.tokens.reduce((s,t)=>s + (t.amount * t.price || 0), 0);
+                        // show main token as first token
+                        const mainToken = data.tokens[0];
+                        // Respect the global `hidden` flag: if hidden, mask balances instead of showing numbers
+                        if(typeof hidden !== 'undefined' && hidden){
+                            document.getElementById('balanceMain').textContent = '••••';
+                            document.getElementById('balanceUSD').textContent = '••••';
+                        }else{
+                            document.getElementById('balanceMain').textContent = `${mainToken.amount} ${mainToken.symbol}`;
+                            document.getElementById('balanceUSD').textContent = formatUSD(totalUSD);
+                        }
+
+                        // tokens rows
+                        const tbody = document.getElementById('tokensTbody');
+                        tbody.innerHTML = '';
+                        data.tokens.forEach(t=>{
+                            const tr = document.createElement('tr');
+                            const changeClass = (t.change >= 0) ? 'status-in' : 'status-out';
+                            tr.innerHTML = `
+                                <td style="padding:12px 0;vertical-align:middle;">
+                                    <div style="display:flex;align-items:center;gap:12px">
+                                        <div style="width:48px;height:48px;border-radius:999px;background:rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;font-size:22px">${t.logo}</div>
+                                        <div>
+                                            <div style="font-weight:700">${t.symbol} <span style=\"color:var(--muted);font-weight:500;margin-left:8px\">${t.name}</span></div>
+                                            <div class="small">${formatUSD(t.price)} <span class="${changeClass}" style="margin-left:8px">${t.change > 0 ? '+'+t.change+'%' : t.change+'%'}</span></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="text-align:right;vertical-align:middle">
+                                    <div style="font-weight:700">${t.amount === 0 ? '0' : t.amount}</div>
+                                    <div class="small">${formatUSD(t.amount * t.price)}</div>
+                                </td>`;
+                                        tbody.appendChild(tr);
+                        });
+
+                                    // If balances are hidden, mask the right-hand token amounts and USD values
+                                    if(typeof hidden !== 'undefined' && hidden){
+                                            document.querySelectorAll('#tokensTbody tr').forEach(tr =>{
+                                                    const rightMain = tr.querySelector('td:nth-child(2) > div:first-child');
+                                                    const rightUsd = tr.querySelector('td:nth-child(2) .small');
+                                                    if(rightMain) rightMain.textContent = '•••';
+                                                    if(rightUsd) rightUsd.textContent = '•••';
+                                            });
+                                    }
+
+                // txs
+                const txTbody = document.getElementById('txTbody');
+                txTbody.innerHTML = '';
+                data.txs.forEach(tx=>{
+                    const row = document.createElement('tr');
+                    const statusClass = tx.status.toLowerCase().includes('pending') ? 'status-out' : 'status-in';
+                    row.innerHTML = `<td>${tx.when}</td><td>${tx.type}</td><td>${tx.amount}</td><td class='${statusClass}'>${tx.status}</td>`;
+                    txTbody.appendChild(row);
+                });
+
+                document.getElementById('lastSynced').textContent = new Date().toLocaleString();
+            }
+
+            // Actions
+                    document.getElementById('copyBtn').addEventListener('click', async ()=>{
+                const addr = document.getElementById('walletAddress').textContent;
+                try{
+                    await navigator.clipboard.writeText(addr);
+                    const old = document.getElementById('copyBtn').textContent;
+                    document.getElementById('copyBtn').textContent = 'Copied!';
+                    setTimeout(()=>document.getElementById('copyBtn').textContent = old,1200);
+                }catch(e){
+                    alert('Copy failed — please select and copy manually.');
+                }
+            });
+
+            document.getElementById('refreshBtn').addEventListener('click', ()=>{
+                        // Simulate price/amount updates
+                        sample.tokens.forEach(t=>{
+                            // small random change in price
+                            const delta = (Math.random()-0.5) * (t.price * 0.01);
+                            t.price = +(t.price + delta).toFixed(4);
+                            t.change = +((Math.random()-0.5)*2).toFixed(2);
+                        });
+                        // random small change in main token amount
+                        sample.tokens[0].amount = +(sample.tokens[0].amount + (Math.random()-0.45)*0.0001).toFixed(6);
+                        renderWallet(sample);
+            });
+
+                    // Tabs (Tokens / NFT)
+                    document.getElementById('tabTokens').addEventListener('click', ()=>{
+                        document.getElementById('tokensTbody').style.display = '';
+                        document.getElementById('nftPlaceholder').style.display = 'none';
+                        document.getElementById('nftGrid').style.display = 'none';
+                        // remove any NFT action controls (More... buttons) that may have been appended
+                        document.querySelectorAll('.nft-actions').forEach(el => el.remove());
+                        document.getElementById('tabTokens').classList.remove('ghost');
+                        document.getElementById('tabNFT').classList.add('ghost');
+                    });
+                    document.getElementById('tabNFT').addEventListener('click', ()=>{
+                        document.getElementById('tokensTbody').style.display = 'none';
+                        // render NFTs (or placeholder) and show the grid
+                        renderNFTs(sample.nfts || []);
+                        document.getElementById('tabNFT').classList.remove('ghost');
+                        document.getElementById('tabTokens').classList.add('ghost');
+                    });
+
+                    // Render NFTs: if none, show skeleton placeholders; otherwise render cards
+                    function renderNFTs(nfts){
+                        const ph = document.getElementById('nftPlaceholder');
+                        const grid = document.getElementById('nftGrid');
+                        grid.innerHTML = '';
+                        grid.style.display = '';
+                        ph.style.display = 'none';
+                        if(!nfts || nfts.length === 0){
+                            // show 4 skeleton cards to match screenshot
+                            for(let i=0;i<4;i++){
+                                const card = document.createElement('div');
+                                card.className = 'nft-card';
+                                card.innerHTML = `<div class="skeleton nft-thumb"></div>
+                                                  <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px">
+                                                    <div class="skeleton" style="height:12px;width:40%"></div>
+                                                    <div class="skeleton" style="height:10px;width:60%"></div>
+                                                  </div>`;
+                                grid.appendChild(card);
+                            }
+                            // remove any stale nft action controls before adding
+                            grid.parentNode.querySelectorAll('.nft-actions').forEach(el => el.remove());
+                            // add placeholder more button hidden (no-op)
+                            const actions = document.createElement('div');
+                            actions.className = 'nft-actions';
+                            const moreBtn = document.createElement('button');
+                            moreBtn.className = 'btn ghost';
+                            moreBtn.textContent = 'More...';
+                            moreBtn.disabled = true;
+                            actions.appendChild(moreBtn);
+                            grid.parentNode.appendChild(actions);
+                        }else{
+                                                        // render preview (top 3) and add 'More...' to expand to full list
+                                                        const previewCount = 3;
+                                                        const preview = nfts.slice(0, previewCount);
+                                                        preview.forEach(nft=>{
+                                                                const card = document.createElement('div');
+                                                                card.className = 'nft-card';
+                                                                const imgHtml = nft.image ? `<img src="${nft.image}" alt="${nft.name}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">` : `<div class="nft-thumb">No Image</div>`;
+                                                                card.innerHTML = `
+                                                                    <div class="nft-thumb" style="padding:6px">${imgHtml}</div>
+                                                                    <div style="display:flex;justify-content:space-between;align-items:center">
+                                                                        <div>
+                                                                            <div class="nft-title">${nft.name}</div>
+                                                                            <div class="nft-sub">${nft.collection || ''}</div>
+                                                                        </div>
+                                                                        <div class="nft-sub">x${nft.amount || 1}</div>
+                                                                    </div>`;
+                                                                grid.appendChild(card);
+                                                        });
+
+                                                        // If there are more than previewCount, show a More button that expands to list
+                                                    if(nfts.length > previewCount){
+                                                        // remove stale controls first
+                                                        grid.parentNode.querySelectorAll('.nft-actions').forEach(el => el.remove());
+                                                        const actions = document.createElement('div');
+                                                        actions.className = 'nft-actions';
+                                                        const moreBtn = document.createElement('button');
+                                                        moreBtn.className = 'btn';
+                                                        moreBtn.textContent = 'More...';
+                                                                let expanded = false;
+                                                                moreBtn.addEventListener('click', ()=>{
+                                                                        expanded = !expanded;
+                                                                        if(expanded){
+                                                                                // render full list beneath (stacked)
+                                                                                grid.innerHTML = '';
+                                                                                const list = document.createElement('div');
+                                                                                list.className = 'nft-list';
+                                                                                nfts.forEach(nft=>{
+                                                                                        const card = document.createElement('div');
+                                                                                        card.className = 'nft-card';
+                                                                                        const imgHtml = nft.image ? `<img src="${nft.image}" alt="${nft.name}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">` : `<div class="nft-thumb">No Image</div>`;
+                                                                                        card.innerHTML = `
+                                                                                            <div class="nft-thumb" style="padding:6px">${imgHtml}</div>
+                                                                                            <div style="display:flex;justify-content:space-between;align-items:center;width:100%;padding-left:12px">
+                                                                                                <div>
+                                                                                                    <div class="nft-title">${nft.name}</div>
+                                                                                                    <div class="nft-sub">${nft.collection || ''}</div>
+                                                                                                </div>
+                                                                                                <div class="nft-sub">x${nft.amount || 1}</div>
+                                                                                            </div>`;
+                                                                                        list.appendChild(card);
+                                                                                });
+                                                                                grid.appendChild(list);
+                                                                                moreBtn.textContent = 'Show less';
+                                                                        }else{
+                                                                                // collapse back to preview
+                                                                                grid.innerHTML = '';
+                                                                                preview.forEach(nft=>{
+                                                                                        const card = document.createElement('div');
+                                                                                        card.className = 'nft-card';
+                                                                                        const imgHtml = nft.image ? `<img src="${nft.image}" alt="${nft.name}" style="width:100%;height:100%;object-fit:cover;border-radius:8px">` : `<div class="nft-thumb">No Image</div>`;
+                                                                                        card.innerHTML = `
+                                                                                            <div class="nft-thumb" style="padding:6px">${imgHtml}</div>
+                                                                                            <div style="display:flex;justify-content:space-between;align-items:center">
+                                                                                                <div>
+                                                                                                    <div class="nft-title">${nft.name}</div>
+                                                                                                    <div class="nft-sub">${nft.collection || ''}</div>
+                                                                                                </div>
+                                                                                                <div class="nft-sub">x${nft.amount || 1}</div>
+                                                                                            </div>`;
+                                                                                        grid.appendChild(card);
+                                                                                });
+                                                                                moreBtn.textContent = 'More...';
+                                                                        }
+                                                                });
+                                                                actions.appendChild(moreBtn);
+                                                                // place actions after grid
+                                                                grid.parentNode.appendChild(actions);
+                                                        }
+                        }
+                        // hide placeholder if grid has cards and none are skeleton
+                        if((nfts && nfts.length>0) || grid.children.length>0){
+                            ph.style.display = (nfts && nfts.length>0) ? 'none' : 'none';
+                        }
+                    }
+
+                    // Hide balance toggle
+                    let hidden = false;
+                    const hideBtn = document.getElementById('toggleHide');
+                    hideBtn.addEventListener('click', ()=>{
+                        hidden = !hidden;
+                        hideBtn.textContent = hidden ? 'Show' : 'Hide';
+                        if(hidden){
+                            document.getElementById('balanceMain').textContent = '••••';
+                            document.getElementById('balanceUSD').textContent = '••••';
+                            // mask token amounts
+                            document.querySelectorAll('#tokensTbody td:nth-child(2) > div:first-child').forEach(el=>el && (el.textContent = '•••'));
+                        }else{
+                            renderWallet(sample);
+                        }
+                    });
+
+            // Function to open full details view
+            function openFullDetails() {
+                const walletAddress = (document.getElementById('walletAddress').textContent || '').trim();
+                if(!walletAddress || walletAddress === '0x—loading—') return;
+                const url = `https://etherscan.io/address/${encodeURIComponent(walletAddress)}`;
+                // Open Etherscan in a new tab safely
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+
+            // Initialize
+            renderWallet(sample);
+        </script>
+</body>
+</html>
