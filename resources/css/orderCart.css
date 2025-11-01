@@ -252,3 +252,135 @@ body{ background:#FBFAF9; color:var(--ink); }
   box-shadow:0 6px 16px rgba(0,0,0,.2);
   z-index:50; font:500 14px system-ui;
 }
+
+/* ============ Payment Selector (QRIS & Crypto) ============ */
+.payment-card{
+  background:#FFF; border:1px solid #E0DEDB; border-radius:16px;
+  padding:24px; box-shadow:0 8px 24px rgba(0,0,0,.04);
+}
+
+.pay-methods{
+  display:grid; grid-template-columns:1fr 1fr; gap:16px;
+}
+@media (max-width:640px){
+  .pay-methods{ grid-template-columns:1fr; }
+}
+
+.pay-option{
+  display:flex; align-items:center; gap:12px;
+  padding:16px; border:2px solid #E0DEDB; border-radius:14px;
+  background:#FFF; cursor:pointer;
+  transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.pay-option:hover{ border-color:var(--border-weak); box-shadow:0 4px 12px rgba(0,0,0,.06); }
+
+/* Auto aktif bila radio di dalamnya checked (tanpa JS) */
+.pay-option:has(input:checked),
+.pay-option.active{
+  border-color:var(--ink);
+  background:rgba(55,50,47,.02);
+}
+
+.pay-option input[type="radio"]{
+  width:18px; height:18px; accent-color:var(--ink);
+}
+
+.pay-icon{
+  width:40px; height:40px; border-radius:12px;
+  display:grid; place-items:center;
+  background:rgba(55,50,47,.06); color:var(--ink);
+  flex-shrink:0;
+}
+
+.pay-title{ font:700 16px system-ui; color:var(--ink); }
+.pay-sub{ font:400 12px system-ui; color:#605A57; }
+
+/* Figures & rows */
+.pay-figure{ margin-top:16px; padding-top:16px; border-top:1px solid #E0DEDB; }
+.pay-row{ display:flex; justify-content:space-between; align-items:center; margin:6px 0; }
+.pay-label{ font:400 14px system-ui; color:#605A57; }
+.pay-value{ font:700 22px system-ui; color:var(--ink); }
+
+/* QR placeholder box */
+.qr-box{
+  width:100%; max-width:300px; aspect-ratio:1/1; margin:0 auto;
+  border:2px solid #E0DEDB; border-radius:16px; padding:20px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  color:#605A57;
+  background:
+    linear-gradient(135deg,#f5f5f5 25%,transparent 25%),
+    linear-gradient(225deg,#f5f5f5 25%,transparent 25%),
+    linear-gradient(45deg,#f5f5f5 25%,transparent 25%),
+    linear-gradient(315deg,#f5f5f5 25%,#e0e0e0 25%);
+  background-position:10px 0, 10px 0, 0 0, 0 0;
+  background-size:20px 20px;
+}
+
+/* Crypto detail */
+.crypto-card{
+  background:rgba(107,79,58,.05);
+  border:1px solid rgba(107,79,58,.2);
+  border-radius:12px; padding:14px;
+}
+.readonly-input{
+  width:100%; padding:12px 14px;
+  border:1px solid #E0DEDB; border-radius:10px;
+  background:#FAFAF9; color:#444;
+  font:500 13px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+.readonly-input:focus{ outline:none; border-color:#C7C4C1; box-shadow:none; }
+
+/* Small button variant (gunakan bersama .btn/.btn-outline bila perlu) */
+.btn-sm{ padding:8px 12px; font:500 13px system-ui; border-radius:10px; }
+
+/* Notes / alerts */
+.note{ border-radius:12px; padding:12px 14px; font:400 13px system-ui; }
+.note-warn{ background:rgba(255,193,7,.1); border:1px solid rgba(255,193,7,.32); color:#7a5a00; }
+.note-info{ background:rgba(107,79,58,.08); border:1px solid rgba(107,79,58,.24); color:#4c3a2d; }
+
+/* Actions layout */
+.payment-actions{ display:grid; gap:10px; }
+
+#qrisSection .qr-box{
+  margin-bottom: 32px;   /* default tadinya ~24px dari mb-6 */
+}
+
+#qrisSection .crypto-card{
+  margin-top: 20px;      /* beri ruang dari elemen sebelumnya */
+  margin-bottom: 24px;   /* beri ruang ke elemen setelahnya */
+  padding-top: 22px;     /* ruang vertikal di dalam box */
+  padding-bottom: 22px;
+  border-radius: 14px;   /* sedikit lebih bulat supaya tidak terlihat mepet */
+}
+
+.pickup-wrap{ margin-top:18px; }
+.pickup-title{ font:600 14px system-ui; color:var(--ink); margin-bottom:10px; }
+
+.pickup-grid{
+  display:grid; gap:10px;
+  grid-template-columns:repeat(4, minmax(0,1fr));
+}
+@media (max-width:1024px){ .pickup-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (max-width:640px){  .pickup-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+
+.pickup-chip{
+  display:flex; align-items:center; justify-content:center;
+  padding:10px 12px; border:1.5px solid #E0DEDB; border-radius:9999px;
+  background:#FFF; cursor:pointer; user-select:none;
+  font:500 13px system-ui; color:#49423D;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.pickup-chip:hover{ border-color:var(--border-weak); box-shadow:0 4px 10px rgba(0,0,0,.06); }
+
+.pickup-chip:has(input:checked){ 
+  border-color:var(--ink);
+  background:rgba(55,50,47,.04);
+  color:var(--ink);
+}
+
+.pickup-chip input{ position:absolute; opacity:0; pointer-events:none; }
+
+/* Info bar bawah selector */
+.pickup-hint{
+  margin-top:8px; color:#605A57; font:400 12px system-ui;
+}

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 
 Route::get('/', function () {
   return view('pages.home');
@@ -49,3 +50,36 @@ Route::get('/order', function () {
     return view('pages.order', compact('products'));
 })->name('order');
 */
+
+Route::post('/payment-proof', function (Request $request) {
+    $validated = $request->validate([
+        'method'        => 'required|in:qris',
+        'amount_idr'    => 'required|integer|min:0',
+        'proof'         => 'required|image|mimes:jpeg,png,jpg,webp|max:5120', // max 5MB
+        'address'       => 'nullable|string|max:120',
+        'network'       => 'nullable|string|max:80',
+        'amount_crypto' => 'nullable|string|max:40',
+    ]);
+
+    // Simpan file ke disk 'public' → storage/app/public/payment_proofs/...
+    $path = $request->file('proof')->store('payment_proofs', 'public');
+
+    // Simpan meta sebagai log JSONL (tidak perlu DB)
+    $meta = [
+        'method'        => $validated['method'],
+        'amount_idr'    => $validated['amount_idr'],
+        'address'       => $request->input('address'),
+        'network'       => $request->input('network'),
+        'amount_crypto' => $request->input('amount_crypto'),
+        'stored_at'     => now()->toISOString(),
+        'file'          => $path,
+        'ip'            => $request->ip(),
+        'ua'            => $request->userAgent(),
+    ];
+    Storage::disk('local')->append('payment_proofs/log.jsonl', json_encode($meta));
+
+    return response()->json([
+        'ok'       => true,
+        'file_url' => asset('storage/'.$path),
+    ]);
+});
