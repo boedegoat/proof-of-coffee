@@ -31,3 +31,37 @@ Route::post('/register', function (Request $r) {
 });
 
 Route::get("/send-mail", [MailController::class, "index"]);
+
+Route::get('/queue', function () {
+  return view('pages.queue');
+})->name('queue');
+
+Route::post('/queue/advance', function (Request $request) {
+    // TODO: Update status order di database
+    return redirect()->route('queue')->with('status', 'Order status updated');
+})->name('queue.advance');
+
+Route::post('/queue/reset', function (Request $request) {
+    // TODO: Reset status order ke Waiting di database
+    return redirect()->route('queue')->with('status', 'Order status reset');
+})->name('queue.reset');
+
+Route::get('/transfer', function () {
+  return view('pages.transfer');
+})->name('transfer');
+
+Route::post('/transfer', function (Request $request) {
+    // Validasi
+    $balance = 1500.50; // TODO: Ambil dari database/user wallet
+    
+    $request->validate([
+        'recipient' => 'required|string',
+        'amount' => ['required', 'numeric', 'min:0.01', 'max:' . $balance],
+    ], [
+        'amount.max' => 'Amount cannot exceed your available balance.',
+    ]);
+
+    // TODO: Integrate with blockchain/backend API untuk transfer ERC-20
+
+    return redirect()->route('transfer')->with('status', 'Transfer successful! Transaction pending confirmation.');
+})->name('transfer.submit');
