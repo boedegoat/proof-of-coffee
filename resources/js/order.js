@@ -3,6 +3,9 @@ import './bootstrap';
 (function () {
   'use strict';
 
+  /* ============================
+     Cart state & elements
+  ============================= */
   const LS_KEY = 'cart';
   let cart = [];
 
@@ -26,13 +29,21 @@ import './bootstrap';
   const clearBtn    = document.getElementById('clearBtn');
   const toastEl     = document.getElementById('toast');
 
-  // Utils
+  /* ============================
+     Utils
+  ============================= */
   const fmt  = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
   const save = ()   => localStorage.setItem(LS_KEY, JSON.stringify(cart));
   const load = ()   => { try { cart = JSON.parse(localStorage.getItem(LS_KEY) || '[]') || []; } catch { cart = []; } };
   const toast = (msg) => { toastEl.textContent = msg; toastEl.hidden = false; setTimeout(() => { toastEl.hidden = true; }, 2000); };
 
-  // Render
+  function subTotal() {
+    return cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+  }
+
+  /* ============================
+     Renderers
+  ============================= */
   function renderBadge(){
     const count = cart.reduce((s,i)=>s+i.quantity,0);
     if(count>0){ cartBadge.style.display='inline-block'; cartBadge.textContent = String(count); }
@@ -40,7 +51,7 @@ import './bootstrap';
   }
 
   function renderSummary(){
-    const subtotal = cart.reduce((s,i)=> s + (i.price * i.quantity), 0);
+    const subtotal = subTotal();
     subtotalEl.textContent = fmt(subtotal);
     totalEl.textContent    = fmt(subtotal); // Total = subtotal (tanpa pajak & shipping)
   }
@@ -80,7 +91,9 @@ import './bootstrap';
 
   function renderAll(){ renderBadge(); renderSummary(); renderCartList(); }
 
-  // View switch
+  /* ============================
+     View switch (Products / Cart)
+  ============================= */
   function switchView(mode){
     const isProducts = mode === 'products';
     productsSection.hidden = !isProducts;
@@ -133,48 +146,37 @@ import './bootstrap';
   clearBtn.addEventListener('click', ()=>{
     if(confirm('Clear your cart?')){ cart = []; save(); renderAll(); toast('Cart cleared'); }
   });
-  checkoutBtn.addEventListener('click', ()=>{
-    if(cart.length === 0) return;
-    toast('Proceeding to checkout...');
-    // TODO: window.location.href = '/checkout';
-  });
 
+  /* ============================
+     Payment panels (selector / qris / crypto)
+  ============================= */
   const paymentSection  = document.getElementById('paymentSection');
   const qrisSection     = document.getElementById('qrisSection');
   const cryptoSection   = document.getElementById('cryptoSection');
 
-  // Nav/controls
-  const paymentBackBtn   = document.getElementById('paymentBackBtn');
-  const qrisBackBtn      = document.getElementById('qrisBackBtn');
-  const cryptoBackBtn    = document.getElementById('cryptoBackBtn');
+  const paymentBackBtn  = document.getElementById('paymentBackBtn');
+  const qrisBackBtn     = document.getElementById('qrisBackBtn');
+  const cryptoBackBtn   = document.getElementById('cryptoBackBtn');
 
-  const paymentOptionQris   = document.getElementById('paymentOptionQris');   // <input type="radio" value="qris">
-  const paymentOptionCrypto = document.getElementById('paymentOptionCrypto'); // <input type="radio" value="crypto">
-  const paymentContinueBtn  = document.getElementById('paymentContinueBtn');  // "Continue to Payment"
+  const paymentOptionQris   = document.getElementById('paymentOptionQris');
+  const paymentOptionCrypto = document.getElementById('paymentOptionCrypto');
+  const paymentContinueBtn  = document.getElementById('paymentContinueBtn');
 
-  // Figures (IDR total & crypto estimate)
-  const idrTotalPayEl     = document.getElementById('idrTotalPay');     // total di layar selector
-  const idrTotalQrisEl    = document.getElementById('idrTotalQris');    // total di layar QRIS
-  const idrTotalCryptoEl  = document.getElementById('idrTotalCrypto');  // total di layar Crypto
+  const idrTotalPayEl     = document.getElementById('idrTotalPay');
+  const idrTotalQrisEl    = document.getElementById('idrTotalQris');
+  const idrTotalCryptoEl  = document.getElementById('idrTotalCrypto'); // optional
 
-  // Crypto details (read-only address, network, estimasi amount)
-  const cryptoAddressInput = document.getElementById('cryptoAddressInput'); // read-only
-  const copyAddressBtn     = document.getElementById('copyAddressBtn');     // copy to clipboard
-  const cryptoNetworkEl    = document.getElementById('cryptoNetwork');      // e.g. "Ethereum (ERC-20)"
-  const cryptoAmountEl     = document.getElementById('cryptoAmount');       // e.g. "0.001980 ETH"
-  const cryptoUsdEl        = document.getElementById('cryptoUsd');          // e.g. "$4.95"
+  const cryptoAddressInput = document.getElementById('cryptoAddressInput');
+  const copyAddressBtn     = document.getElementById('copyAddressBtn');
+  const cryptoNetworkEl    = document.getElementById('cryptoNetwork');
+  const cryptoAmountEl     = document.getElementById('cryptoAmount');
+  const cryptoUsdEl        = document.getElementById('cryptoUsd');
 
-  // State
   let selectedPayment = 'qris';
 
-  // Estimator (placeholder, bisa diganti nantinya)
-  const USD_PER_IDR = 1 / 16000;     // asumsi 1 USD ≈ Rp 16.000
-  const ETH_PER_IDR = 1 / 75000000;  // asumsi 1 ETH ≈ Rp 75.000.000
+  const USD_PER_IDR = 1 / 16000;    // placeholder
+  const ETH_PER_IDR = 1 / 75000000; // placeholder
 
-  // Helpers
-  function subTotal() {
-    return cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-  }
   function show(el){ if(el){ el.hidden = false; el.style.display = ''; } }
   function hide(el){ if(el){ el.hidden = true; el.style.display = 'none'; } }
 
@@ -189,35 +191,28 @@ import './bootstrap';
 
   function refreshPaymentFigures(){
     const sub = subTotal();
-
     if (idrTotalPayEl)     idrTotalPayEl.textContent     = fmt(sub);
     if (idrTotalQrisEl)    idrTotalQrisEl.textContent    = fmt(sub);
     if (idrTotalCryptoEl)  idrTotalCryptoEl.textContent  = fmt(sub);
 
-    // Estimasi crypto (opsional; placeholder)
+    // quick estimate for default ETH view (crypto section will re-render with accurate choice)
     const estEth = +(sub * ETH_PER_IDR).toFixed(6);
     const estUsd = Math.round(sub * USD_PER_IDR);
-
     if (cryptoAmountEl) cryptoAmountEl.textContent = isFinite(estEth) ? `${estEth} ETH` : '—';
     if (cryptoUsdEl)    cryptoUsdEl.textContent    = isFinite(estUsd) ? `~$${new Intl.NumberFormat('en-US').format(estUsd)}` : '—';
   }
 
   function openPayment(){
     refreshPaymentFigures();
-    // default ke 'qris' bila radio belum ada/unchecked
     selectedPayment = (paymentOptionQris && paymentOptionQris.checked) ? 'qris' : 'crypto';
     switchPanel('payment');
   }
 
-  // Integrasi ke tombol checkout lama (tanpa menghapus listener lama)
-  if (checkoutBtn){
-    checkoutBtn.addEventListener('click', () => {
-      if (cart.length === 0) return;
-      openPayment();
-    });
-  }
+  checkoutBtn.addEventListener('click', () => {
+    if (cart.length === 0) return;
+    openPayment();
+  });
 
-  // Radio selector
   [paymentOptionQris, paymentOptionCrypto].forEach((el) => {
     if (!el) return;
     el.addEventListener('change', () => {
@@ -225,7 +220,6 @@ import './bootstrap';
     });
   });
 
-  // Lanjut dari selector → QRIS/Crypto
   if (paymentContinueBtn){
     paymentContinueBtn.addEventListener('click', () => {
       refreshPaymentFigures();
@@ -234,12 +228,10 @@ import './bootstrap';
     });
   }
 
-  // Back buttons
   if (paymentBackBtn) paymentBackBtn.addEventListener('click', () => switchPanel('cart'));
   if (qrisBackBtn)    qrisBackBtn.addEventListener('click',   () => switchPanel('payment'));
   if (cryptoBackBtn)  cryptoBackBtn.addEventListener('click', () => switchPanel('payment'));
 
-  // Crypto address: paksa read-only + tombol copy
   if (cryptoAddressInput){
     cryptoAddressInput.readOnly = true;
     cryptoAddressInput.addEventListener('keydown', (e) => e.preventDefault());
@@ -258,15 +250,9 @@ import './bootstrap';
     });
   }
 
-  // Complete payment (placeholder; nanti bisa diarahkan ke verifikasi/submit)
-  const completePaymentBtn = document.getElementById('completePaymentBtn');
-  if (completePaymentBtn){
-    completePaymentBtn.addEventListener('click', () => {
-      toast('Payment submitted');
-      // TODO: trigger verifikasi / redirect
-    });
-  }
-
+  /* ============================
+     Upload bukti QRIS
+  ============================= */
   function getCsrf() {
     const t = document.querySelector('meta[name="csrf-token"]');
     return t ? t.getAttribute('content') : '';
@@ -279,6 +265,7 @@ import './bootstrap';
     if (extra.address)       fd.append('address', extra.address);
     if (extra.network)       fd.append('network', extra.network);
     if (extra.amount_crypto) fd.append('amount_crypto', extra.amount_crypto);
+    if (extra.pickup_time)   fd.append('pickup_time', extra.pickup_time);
 
     const res  = await fetch('/payment-proof', {
       method: 'POST',
@@ -299,36 +286,31 @@ import './bootstrap';
     reader.readAsDataURL(f);
   }
 
-  // Elements – QRIS
   const qrisUploadWrap    = document.getElementById('qrisUploadWrap');
   const qrisProofInput    = document.getElementById('qrisProofInput');
   const qrisProofPreview  = document.getElementById('qrisProofPreview');
   const qrisProofEmpty    = document.getElementById('qrisProofEmpty');
   const qrisUploadBtn     = document.getElementById('qrisUploadBtn');
+  const qrisConfirmBtn    = document.getElementById('qrisConfirmBtn') || document.querySelector('#qrisSection #completePaymentBtn');
 
-  // Confirm buttons (support id lama atau baru)
-  var qrisConfirmBtn   = document.getElementById('qrisConfirmBtn')   || document.querySelector('#qrisSection #completePaymentBtn');
-  var cryptoConfirmBtn = document.getElementById('cryptoConfirmBtn') || document.querySelector('#cryptoSection #completePaymentBtn');
-
-  // Tampilkan panel upload saat user klik "I have Made the Payment"
-  // (capture phase + stopImmediatePropagation untuk override handler lama agar tidak hanya toast)
   if (qrisConfirmBtn) {
     qrisConfirmBtn.addEventListener('click', (ev) => {
+      // validasi pickup (lihat modul pickup)
+      if(typeof requirePickupOrToast === 'function' && !requirePickupOrToast('qris')){
+        ev.preventDefault(); ev.stopImmediatePropagation(); return;
+      }
       ev.preventDefault(); ev.stopImmediatePropagation();
       if (qrisUploadWrap) { qrisUploadWrap.hidden = false; qrisUploadWrap.scrollIntoView({behavior:'smooth', block:'start'}); }
     }, true);
   }
-  // Preview listeners
-  if (qrisProofInput)   qrisProofInput.addEventListener('change',   () => previewSelected(qrisProofInput,  qrisProofPreview,  qrisProofEmpty));
-
-  // Submit handlers
+  if (qrisProofInput) qrisProofInput.addEventListener('change', () => previewSelected(qrisProofInput, qrisProofPreview, qrisProofEmpty));
   if (qrisUploadBtn) {
     qrisUploadBtn.addEventListener('click', async () => {
       const f = qrisProofInput?.files?.[0];
       if (!f) return toast('Pilih gambar bukti pembayaran');
       qrisUploadBtn.disabled = true; qrisUploadBtn.textContent = 'Uploading...';
       try {
-        await uploadProof('qris', f);
+        await uploadProof('qris', f, { pickup_time: typeof selectedPickupQris !== 'undefined' ? selectedPickupQris : null });
         toast('Payment proof uploaded');
         cart = []; save(); renderAll(); switchPanel('products');
       } catch (e) {
@@ -338,134 +320,266 @@ import './bootstrap';
       }
     });
   }
+
   /* ============================
-   Pickup Time Selector (QRIS & Crypto)
-   — append just before // Init —
-============================= */
+     Pickup Time Selector (QRIS & Crypto)
+  ============================= */
+  const pickupQrisContainer   = document.getElementById('pickupQris');
+  const pickupCryptoContainer = document.getElementById('pickupCrypto');
 
-// Target container (akan ada di HTML nanti)
-const pickupQrisContainer   = document.getElementById('pickupQris');    // dalam #qrisSection
-const pickupCryptoContainer = document.getElementById('pickupCrypto');  // dalam #cryptoSection
+  let selectedPickupQris = null;
+  let selectedPickupCrypto = null;
 
-// State
-let selectedPickupQris   = null;
-let selectedPickupCrypto = null;
-
-// Buat daftar slot: Now + 09:00..17:00
-function makePickupSlots(){
-  const slots = ['now'];
-  for (let h = 9; h <= 17; h++){
-    const hh = String(h).padStart(2,'0');
-    slots.push(`${hh}:00`);
+  function makePickupSlots(){
+    const slots = ['now'];
+    for (let h = 9; h <= 17; h++){
+      const hh = String(h).padStart(2,'0');
+      slots.push(`${hh}:00`);
+    }
+    return slots;
   }
-  return slots;
-}
+  function renderPickup(containerEl, groupName, onChange){
+    if(!containerEl) return;
+    const slots = makePickupSlots();
+    containerEl.innerHTML = '';
 
-// Render chip radio ke container
-function renderPickup(containerEl, groupName, onChange){
-  if(!containerEl) return;
-  const slots = makePickupSlots();
-  containerEl.innerHTML = ''; // (idempotent) re-render aman
+    const wrap = document.createElement('div');
+    wrap.className = 'pickup-wrap';
 
-  const wrap = document.createElement('div');
-  wrap.className = 'pickup-wrap';
+    const title = document.createElement('div');
+    title.className = 'pickup-title';
+    title.textContent = 'Pilih waktu pickup';
+    wrap.appendChild(title);
 
-  const title = document.createElement('div');
-  title.className = 'pickup-title';
-  title.textContent = 'Pilih waktu pickup';
-  wrap.appendChild(title);
+    const grid = document.createElement('div');
+    grid.className = 'pickup-grid';
 
-  const grid = document.createElement('div');
-  grid.className = 'pickup-grid';
+    slots.forEach((s) => {
+      const label = document.createElement('label');
+      label.className = 'pickup-chip';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = groupName;
+      input.value = s;
+      input.addEventListener('change', () => onChange(s));
+      label.appendChild(input);
 
-  slots.forEach((s, idx) => {
-    const label = document.createElement('label');
-    label.className = 'pickup-chip';
-    const input = document.createElement('input');
-    input.type = 'radio';
-    input.name = groupName;
-    input.value = s;
-    input.addEventListener('change', () => onChange(s));
-    label.appendChild(input);
+      const text = document.createElement('span');
+      text.textContent = (s === 'now' ? 'Now' : s);
+      label.appendChild(text);
 
-    const text = document.createElement('span');
-    text.textContent = (s === 'now' ? 'Now' : s);
-    label.appendChild(text);
+      grid.appendChild(label);
+    });
 
-    grid.appendChild(label);
+    wrap.appendChild(grid);
+
+    const hint = document.createElement('div');
+    hint.className = 'pickup-hint';
+    hint.textContent = 'Silakan pilih salah satu waktu di atas sebelum melanjutkan.';
+    wrap.appendChild(hint);
+
+    containerEl.appendChild(wrap);
+  }
+  function ensurePickupRenderedFor(panel){
+    if(panel === 'qris'   && pickupQrisContainer   && !pickupQrisContainer.dataset.rendered){
+      renderPickup(pickupQrisContainer, 'pickup_qris', (val)=>{ selectedPickupQris = val; });
+      pickupQrisContainer.dataset.rendered = '1';
+    }
+    if(panel === 'crypto' && pickupCryptoContainer && !pickupCryptoContainer.dataset.rendered){
+      renderPickup(pickupCryptoContainer, 'pickup_crypto', (val)=>{ selectedPickupCrypto = val; });
+      pickupCryptoContainer.dataset.rendered = '1';
+    }
+  }
+  function requirePickupOrToast(type){
+    const val = (type === 'qris') ? selectedPickupQris : selectedPickupCrypto;
+    if(!val){
+      toast('Pilih waktu pickup dulu');
+      return false;
+    }
+    return true;
+  }
+
+  // wrap switchPanel to render pickup when entering section
+  const _switchPanelOrig = switchPanel;
+  switchPanel = function(panel){
+    _switchPanelOrig(panel);
+    ensurePickupRenderedFor(panel);
+    if (panel === 'crypto') ensureCryptoPanelReady(); // also prepare crypto UI
+  };
+
+  /* ============================
+     Crypto Payment Flow (offchain estimate + onchain template)
+  ============================= */
+  const assetOptionEth     = document.getElementById('assetOptionEth');
+  const assetOptionToken   = document.getElementById('assetOptionToken');
+  const tokenSymbolSelect  = document.getElementById('tokenSymbolSelect');
+  const rateRefreshBtn     = document.getElementById('rateRefreshBtn');
+  const rateEthTag         = document.getElementById('rateEthTag');
+  const rateUsdTag         = document.getElementById('rateUsdTag');
+  const cryptoBanner       = document.getElementById('cryptoBanner');
+  const cryptoPayBtn       = document.querySelector('#cryptoSection #completePaymentBtn');
+  const networkPill        = document.getElementById('networkPill');
+
+  const TOKEN_DECIMALS = { USDT: 6, USDC: 6 };
+  let rates = { IDR_PER_USD: 16000, IDR_PER_ETH: 75000000 };
+
+  function formatUSD(num){
+    return new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}).format(num || 0);
+  }
+  function formatCrypto(num, digits=6){
+    if(!isFinite(num)) return '—';
+    return Number(num).toFixed(digits);
+  }
+
+  async function fetchRates(){
+    // TODO: Replace with real fetch to your backend or price oracle
+    const jitter = (v, bp=0.003) => v * (1 + (Math.random()*bp*2 - bp));
+    rates = {
+      IDR_PER_USD: Math.round(jitter(rates.IDR_PER_USD)),
+      IDR_PER_ETH: Math.round(jitter(rates.IDR_PER_ETH))
+    };
+    updateRateTags();
+  }
+  function updateRateTags(){
+    if(rateEthTag) rateEthTag.textContent = `1 ETH ≈ Rp ${fmt(rates.IDR_PER_ETH)}`;
+    if(rateUsdTag) rateUsdTag.textContent = `1 USD ≈ Rp ${fmt(rates.IDR_PER_USD)}`;
+  }
+  function getCryptoSelection(){
+    const useEth = assetOptionEth ? assetOptionEth.checked : true;
+    const symbol = tokenSymbolSelect ? tokenSymbolSelect.value : 'USDT';
+    return { type: useEth ? 'ETH' : 'TOKEN', symbol };
+  }
+  function computeEstimates(){
+    const totalIdr = subTotal();
+    const sel = getCryptoSelection();
+    const usd = totalIdr / rates.IDR_PER_USD;
+
+    if(sel.type === 'ETH'){
+      const eth = totalIdr / rates.IDR_PER_ETH;
+      return {
+        network: 'Ethereum (ERC-20)',
+        displayAmount: `${formatCrypto(eth)} ETH`,
+        raw: { eth, usd },
+        usdDisplay: `~$${formatUSD(usd)}`
+      };
+    } else {
+      const token = usd; // 1 token ≈ 1 USD
+      return {
+        network: `${sel.symbol} (ERC-20)`,
+        displayAmount: `${formatCrypto(token, 2)} ${sel.symbol}`,
+        raw: { token, usd, symbol: sel.symbol, decimals: TOKEN_DECIMALS[sel.symbol] ?? 6 },
+        usdDisplay: `~$${formatUSD(usd)}`
+      };
+    }
+  }
+  function renderCryptoEstimates(){
+    const est = computeEstimates();
+    if(cryptoAmountEl) cryptoAmountEl.textContent = est.displayAmount;
+    if(cryptoUsdEl)    cryptoUsdEl.textContent    = est.usdDisplay;
+    if(cryptoNetworkEl)cryptoNetworkEl.textContent= est.network;
+    if(networkPill)    networkPill.textContent    = est.network;
+  }
+  function ensureCryptoPanelReady(){
+    updateRateTags();
+    renderCryptoEstimates();
+  }
+
+  if(assetOptionEth)   assetOptionEth.addEventListener('change', renderCryptoEstimates);
+  if(assetOptionToken) assetOptionToken.addEventListener('change', renderCryptoEstimates);
+  if(tokenSymbolSelect)tokenSymbolSelect.addEventListener('change', renderCryptoEstimates);
+  if(rateRefreshBtn)   rateRefreshBtn.addEventListener('click', async ()=>{
+    rateRefreshBtn.classList.add('btn-loading');
+    await fetchRates().catch(()=>{});
+    renderCryptoEstimates();
+    rateRefreshBtn.classList.remove('btn-loading');
   });
 
-  wrap.appendChild(grid);
-
-  const hint = document.createElement('div');
-  hint.className = 'pickup-hint';
-  hint.textContent = 'Silakan pilih salah satu waktu di atas sebelum melanjutkan.';
-  wrap.appendChild(hint);
-
-  containerEl.appendChild(wrap);
-}
-
-// Render saat panel dibuka
-function ensurePickupRenderedFor(panel){
-  if(panel === 'qris'   && pickupQrisContainer   && !pickupQrisContainer.dataset.rendered){
-    renderPickup(pickupQrisContainer, 'pickup_qris', (val)=>{ selectedPickupQris = val; });
-    pickupQrisContainer.dataset.rendered = '1';
+  function showBanner(type, msg){
+    if(!cryptoBanner) return;
+    const cls = {info:'banner-info', success:'banner-success', error:'banner-error'}[type] || 'banner-info';
+    cryptoBanner.className = `banner ${cls}`;
+    cryptoBanner.textContent = msg;
+    cryptoBanner.hidden = false;
   }
-  if(panel === 'crypto' && pickupCryptoContainer && !pickupCryptoContainer.dataset.rendered){
-    renderPickup(pickupCryptoContainer, 'pickup_crypto', (val)=>{ selectedPickupCrypto = val; });
-    pickupCryptoContainer.dataset.rendered = '1';
+  function hideBanner(){ if(cryptoBanner){ cryptoBanner.hidden = true; cryptoBanner.textContent=''; } }
+
+  function setBtnLoading(btn, loading){
+    if(!btn) return;
+    if(loading){
+      btn.classList.add('btn-loading');
+      btn.dataset._txt = btn.textContent;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span style="margin-left:8px">Processing…</span>';
+    } else {
+      btn.classList.remove('btn-loading');
+      if(btn.dataset._txt) btn.textContent = btn.dataset._txt;
+    }
   }
-}
 
-// Hook ke switchPanel yang sudah ada sebelumnya
-const _switchPanelOrig = switchPanel;
-switchPanel = function(panel){
-  _switchPanelOrig(panel);
-  ensurePickupRenderedFor(panel);
-};
-
-// Validasi sebelum confirm (QRIS & Crypto)
-function requirePickupOrToast(type){
-  const val = (type === 'qris') ? selectedPickupQris : selectedPickupCrypto;
-  if(!val){
-    toast('Pilih waktu pickup dulu');
-    return false;
+  // === On-chain templates (TODO integrate wallet) ===
+  async function onchainPayETHTemplate({ ethAmount, to, pickupTime, cartSnapshot }){
+    // TODO: call PoC::orderWithETH(...)
+    await new Promise(r=>setTimeout(r, 900));
+    return { ok:true, txHash:'0xethdeadbeef...' };
   }
-  return true;
-}
-
-// QRIS: sebelum menampilkan upload, wajib pilih waktu
-var qrisConfirmBtn = document.getElementById('qrisConfirmBtn') 
-  || document.querySelector('#qrisSection #completePaymentBtn');
-
-if(qrisConfirmBtn){
-  qrisConfirmBtn.addEventListener('click', (ev)=>{
-    if(!requirePickupOrToast('qris')){ ev.preventDefault(); ev.stopImmediatePropagation(); }
-  }, true); // capture agar override listener lama
-}
-
-// Crypto: sebelum konfirmasi, wajib pilih waktu (meski tidak upload)
-var cryptoConfirmBtn = document.getElementById('cryptoConfirmBtn') 
-  || document.querySelector('#cryptoSection #completePaymentBtn');
-
-if(cryptoConfirmBtn){
-  cryptoConfirmBtn.addEventListener('click', (ev)=>{
-    if(!requirePickupOrToast('crypto')){ ev.preventDefault(); ev.stopImmediatePropagation(); }
-  }, true);
-}
-
-// Sertakan pickup_time ketika upload QRIS (tidak mengganggu bila belum ada)
-const _uploadProofOrig = uploadProof;
-uploadProof = async function(method, file, extra = {}){
-  // tambahkan pickup_time kalau ada
-  if(method === 'qris' && selectedPickupQris){
-    extra.pickup_time = selectedPickupQris;
+  async function onchainPayTokenTemplate({ symbol, tokenAmount, decimals, to, pickupTime, cartSnapshot }){
+    // TODO: call PoC::orderWithToken(...)
+    await new Promise(r=>setTimeout(r, 900));
+    return { ok:true, txHash:`0x${symbol.toLowerCase()}cafebabe...` };
   }
-  return _uploadProofOrig(method, file, extra);
-};
+  function snapshotCart(){
+    return cart.map(i=>({ id:i.id, name:i.name, price:i.price, qty:i.quantity }));
+  }
 
+  if(cryptoPayBtn){
+    cryptoPayBtn.addEventListener('click', async (ev)=>{
+      if(!requirePickupOrToast('crypto')){ ev.preventDefault(); return; }
 
-  // Init
+      hideBanner();
+      setBtnLoading(cryptoPayBtn, true);
+      try{
+        const sel = getCryptoSelection();
+        const est = computeEstimates();
+        let resp;
+
+        if(sel.type === 'ETH'){
+          resp = await onchainPayETHTemplate({
+            ethAmount: est.raw.eth,
+            to: cryptoAddressInput ? cryptoAddressInput.value : '',
+            pickupTime: selectedPickupCrypto,
+            cartSnapshot: snapshotCart()
+          });
+        } else {
+          resp = await onchainPayTokenTemplate({
+            symbol: est.raw.symbol,
+            tokenAmount: est.raw.token,
+            decimals: est.raw.decimals,
+            to: cryptoAddressInput ? cryptoAddressInput.value : '',
+            pickupTime: selectedPickupCrypto,
+            cartSnapshot: snapshotCart()
+          });
+        }
+
+        if(!resp || !resp.ok) throw new Error('Transaction failed');
+
+        showBanner('success', `Payment submitted. TX: ${resp.txHash.slice(0,18)}…`);
+        toast('Payment submitted');
+        cart = []; save(); renderAll();
+      }catch(e){
+        showBanner('error', e.message || 'Unable to process payment');
+        toast('Payment error');
+      }finally{
+        setBtnLoading(cryptoPayBtn, false);
+        renderCryptoEstimates();
+      }
+    });
+  }
+
+  // Seed rates initially
+  updateRateTags();
+
+  /* ============================
+     Init
+  ============================= */
   load();
   renderAll();
   switchView('products');

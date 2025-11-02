@@ -103,7 +103,7 @@ body{ background:#FBFAF9; color:var(--ink); }
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px; /* <-- JARAK BARU 8px */
+  gap: 8px;
   border-radius: 999px;
   border: .5px solid rgba(55, 50, 47, .08);
   background: rgba(55, 50, 47, .10);
@@ -117,7 +117,7 @@ body{ background:#FBFAF9; color:var(--ink); }
   top: 4px;
   bottom: 4px;
   left: 4px;
-  right: calc(50% + 4px); /* <-- Disesuaikan untuk 8px gap */
+  right: calc(50% + 4px);
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
@@ -127,22 +127,22 @@ body{ background:#FBFAF9; color:var(--ink); }
 }
 
 .mode-cart .toggle-thumb {
-  left: calc(50% + 4px); /* <-- Disesuaikan untuk 8px gap */
+  left: calc(50% + 4px);
   right: 4px;
 }
 
 /* --- Toggle pills --- */
 .pill{
-  position: relative;         /* supaya badge bisa absolute di dalam tombol */
-  z-index: 2;                 /* di atas toggle-thumb */
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  padding: 0 20px;            /* padding dasar */
-  gap: 8px;                   /* spasi antara text & elemen lain */
+  padding: 0 20px;
+  gap: 8px;
   font: 500 13px/1 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
   color:#6B7280;
   background: transparent;
@@ -152,20 +152,20 @@ body{ background:#FBFAF9; color:var(--ink); }
 
 /* kalau ada badge, sisihkan ruang ekstra di kanan */
 .pill.has-badge{
-  padding-right: 44px;        /* ruang untuk badge supaya teks tidak ketabrak */
+  padding-right: 44px;
 }
 
 /* --- Badge di dalam tombol Cart --- */
 .pill .badge{
   position: absolute;
-  right: 10px;                /* tempel di sisi kanan tombol */
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   min-width: 18px;
   height: 18px;
   padding: 0 6px;
   border-radius: 999px;
-  display: none;              /* JS akan set inline-block saat ada item */
+  display: none;
   font-size: 11px;
   line-height: 18px;
   text-align: center;
@@ -330,7 +330,7 @@ body{ background:#FBFAF9; color:var(--ink); }
 }
 .readonly-input:focus{ outline:none; border-color:#C7C4C1; box-shadow:none; }
 
-/* Small button variant (gunakan bersama .btn/.btn-outline bila perlu) */
+/* Small button variant */
 .btn-sm{ padding:8px 12px; font:500 13px system-ui; border-radius:10px; }
 
 /* Notes / alerts */
@@ -342,17 +342,18 @@ body{ background:#FBFAF9; color:var(--ink); }
 .payment-actions{ display:grid; gap:10px; }
 
 #qrisSection .qr-box{
-  margin-bottom: 32px;   /* default tadinya ~24px dari mb-6 */
+  margin-bottom: 32px;
 }
 
 #qrisSection .crypto-card{
-  margin-top: 20px;      /* beri ruang dari elemen sebelumnya */
-  margin-bottom: 24px;   /* beri ruang ke elemen setelahnya */
-  padding-top: 22px;     /* ruang vertikal di dalam box */
+  margin-top: 20px;
+  margin-bottom: 24px;
+  padding-top: 22px;
   padding-bottom: 22px;
-  border-radius: 14px;   /* sedikit lebih bulat supaya tidak terlihat mepet */
+  border-radius: 14px;
 }
 
+/* ============ Pickup Time Selector ============ */
 .pickup-wrap{ margin-top:18px; }
 .pickup-title{ font:600 14px system-ui; color:var(--ink); margin-bottom:10px; }
 
@@ -380,7 +381,51 @@ body{ background:#FBFAF9; color:var(--ink); }
 
 .pickup-chip input{ position:absolute; opacity:0; pointer-events:none; }
 
-/* Info bar bawah selector */
 .pickup-hint{
   margin-top:8px; color:#605A57; font:400 12px system-ui;
 }
+
+/* ============ Crypto Flow (selector aset, rate, banner, stepper) ============ */
+.flow-steps{ display:flex; gap:8px; align-items:center; margin:10px 0 14px; }
+.flow-step{ padding:6px 10px; border:1px solid #E0DEDB; border-radius:9999px; font:600 12px system-ui; color:#605A57; background:#FFF; }
+.flow-step.is-active{ border-color:var(--ink); color:var(--ink); background:rgba(55,50,47,.04); }
+.flow-arrow{ color:#C7C4C1; }
+
+.asset-wrap{ display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; margin:14px 0 6px; }
+.asset-row{ display:flex; gap:10px; flex-wrap:wrap; }
+.asset-chip{
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  border:2px solid #E0DEDB; border-radius:12px; background:#FFF; cursor:pointer;
+  font:600 13px system-ui; color:#49423D; transition:border-color .2s, background .2s;
+}
+.asset-chip:hover{ border-color:var(--border-weak); }
+.asset-chip:has(input:checked){ border-color:var(--ink); background:rgba(55,50,47,.04); }
+.asset-chip input{ position:absolute; opacity:0; pointer-events:none; }
+
+.token-select{
+  padding:9px 12px; border:1.5px solid #E0DEDB; border-radius:10px; background:#FFF;
+  font:500 13px system-ui; color:#37322F;
+}
+
+.rate-line{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:6px; }
+.rate-tag{
+  padding:4px 8px; border:1px solid #E0DEDB; border-radius:9999px; font:600 11px system-ui; color:#605A57; background:#FFF;
+}
+.rate-refresh{ margin-left:auto; }
+
+.est-line{ display:flex; justify-content:space-between; align-items:center; margin:6px 0; }
+.est-label{ font:400 13px system-ui; color:#605A57; }
+.est-value{ font:700 16px system-ui; color:#37322F; }
+.network-pill{ padding:6px 10px; border:1px solid #E0DEDB; border-radius:9999px; font:600 12px system-ui; color:#49423D; background:#FFF; }
+
+.banner{ border-radius:12px; padding:10px 12px; font:500 13px system-ui; display:flex; gap:8px; align-items:flex-start; }
+.banner-info{ background:rgba(107,79,58,.08); border:1px solid rgba(107,79,58,.24); color:#4c3a2d; }
+.banner-success{ background:rgba(34,197,94,.12); border:1px solid rgba(34,197,94,.3); color:#166534; }
+.banner-error{ background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.32); color:#7f1d1d; }
+
+.btn-loading{ pointer-events:none; opacity:.75; }
+.spinner{
+  width:14px; height:14px; border:2px solid #C7C4C1; border-top-color:#37322F; border-radius:50%;
+  animation: spin 1s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }

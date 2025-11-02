@@ -304,16 +304,44 @@
     <div class="payment-card">
       <h2 class="text-3xl font-semibold text-[#37322F] mb-4">Crypto Payment</h2>
 
-      <div class="mb-4">
-        <label for="cryptoAddressInput" class="block text-sm text-[#37322F] font-medium mb-2">Send Payment To:</label>
-        <div class="flex gap-2">
-          <input id="cryptoAddressInput" type="text" class="readonly-input"
-                 value="0x742d35Cc6634C0532925a3b844Bc9e7599f0bEbc">
-          <button id="copyAddressBtn" type="button" class="btn btn-outline btn-sm">Copy</button>
-        </div>
+      <div class="flow-steps">
+        <div class="flow-step is-active">OFFCHAIN: convert</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-step">ONCHAIN: call contract</div>
       </div>
 
-      <div class="bg-white border border-[#E0DEDB] rounded-xl p-4 flex items-start justify-between">
+      <div class="asset-wrap">
+        <div class="asset-row">
+          <label class="asset-chip">
+            <input id="assetOptionEth" type="radio" name="cryptoAsset" value="ETH" checked>
+            <span>ETH</span>
+          </label>
+        </div>
+        <select id="tokenSymbolSelect" class="token-select">
+          <option value="USDT">USDT</option>
+          <option value="USDC">USDC</option>
+        </select>
+      </div>
+
+      <div class="asset-row" style="margin-top:8px">
+        <label class="asset-chip">
+          <input id="assetOptionToken" type="radio" name="cryptoAsset" value="TOKEN">
+          <span>ERC-20 (USDT/USDC)</span>
+        </label>
+      </div>
+
+      <div class="rate-line">
+        <span id="rateEthTag" class="rate-tag">1 ETH ≈ Rp —</span>
+        <span id="rateUsdTag" class="rate-tag">1 USD ≈ Rp —</span>
+        <button id="rateRefreshBtn" type="button" class="btn btn-outline btn-sm rate-refresh">Refresh</button>
+      </div>
+
+      <div class="est-line">
+        <span class="est-label">Network</span>
+        <span id="networkPill" class="network-pill">Ethereum (ERC-20)</span>
+      </div>
+
+      <div class="bg-white border border-[#E0DEDB] rounded-xl p-4 flex items-start justify-between mb-4">
         <div>
           <div class="pay-row"><span class="pay-label">Network:</span></div>
           <div class="pay-row"><span class="pay-label">Amount:</span></div>
@@ -325,6 +353,17 @@
           <div id="cryptoUsd" class="text-sm text-[#605A57]">—</div>
         </div>
       </div>
+
+      <div class="mb-4">
+        <label for="cryptoAddressInput" class="block text-sm text-[#37322F] font-medium mb-2">Send Payment To:</label>
+        <div class="flex gap-2">
+          <input id="cryptoAddressInput" type="text" class="readonly-input"
+                 value="0x742d35Cc6634C0532925a3b844Bc9e7599f0bEbc">
+          <button id="copyAddressBtn" type="button" class="btn btn-outline btn-sm">Copy</button>
+        </div>
+      </div>
+
+      <div id="cryptoBanner" class="banner banner-info" hidden></div>
 
       <div class="note note-warn mt-4 mb-6">
         ⚠️ Mohon cek kembali alamat wallet sebelum mengirim pembayaran.
