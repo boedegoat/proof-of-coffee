@@ -22,12 +22,11 @@
                             products.</p>
                         <p>You can order through our web application using:</p>
                         <ul class="list-disc pl-5">
-                            <li>QRIS (via Midtrans) for local payments</li>
+                            <li>QRIS for local payments</li>
                             <li>Stablecoin payments (USDT or USDC) via Xellar, with an embedded wallet automatically
                                 created in the app</li>
                         </ul>
-                        <p>Each successful purchase earns PoC Tokens (ERC-20) as loyalty rewards, which can be redeemed
-                            or exchanged for NFT vouchers and other on-chain perks.</p>
+                        <p>Each successful purchase earns PoC Tokens (ERC-20) as loyalty rewards.</p>
                     </div>
                 </li>
 
@@ -45,44 +44,38 @@
                 <li>
                     <h2 class="text-[#49423D] font-serif text-xl font-semibold mb-2">Orders and Payments</h2>
                     <div class="text-[rgba(73,66,61,0.90)] leading-7 space-y-3">
-                        <p>Orders can be placed online through our web app.</p>
-                        <p>Pre-orders are open from H-1 (one day before) or H-day for pickup or delivery.</p>
+                        <p>Orders can be placed online through our web app. Pre-orders are open from H-1 (one day
+                            before) or H-day for pickup or delivery.</p>
                         <p>Accepted payment methods:</p>
                         <ul class="list-disc pl-5">
-                            <li>QRIS through Midtrans (bank transfer, debit, e-wallet)</li>
-                            <li>Stablecoin payments (USDT or USDC) through Xellar</li>
-                            <li>PoC Tokens (ERC-20) for partial redemption during certain campaigns</li>
+                            <li>QRIS</li>
+                            <li>Stablecoin payments (USDT or USDC)</li>
                         </ul>
-                        <p>Payments are processed securely by Midtrans and Xellar.</p>
                         <p>Once your order is confirmed and payment is verified, it cannot be canceled or refunded
-                            except under the conditions stated in Section 7.</p>
+                            except under the conditions stated in Section 5.</p>
                     </div>
                 </li>
 
                 <li>
-                    <h2 class="text-[#49423D] font-serif text-xl font-semibold mb-2">Loyalty Points (PoC Tokens)</h2>
-                    <ul class="text-[rgba(73,66,61,0.90)] leading-7 list-disc pl-5 space-y-1">
-                        <li>Each successful purchase earns PoC Tokens (ERC-20) as reward points.</li>
-                        <li>Reward rate: 1 PoC Token for every IDR 10,000 spent.</li>
-                        <li>Tokens are automatically credited to your embedded Xellar wallet after a successful
-                            transaction.</li>
-                        <li>Tokens can be used to redeem rewards, exchanged for NFT vouchers, or transferred within the
-                            PoC ecosystem.</li>
-                        <li>All blockchain transactions are subject to standard network fees.</li>
-                    </ul>
+                    <h2 class="text-[#49423D] font-serif text-xl font-semibold mb-2">Loyalty Points (PoC Points)</h2>
+                    <div class="text-[rgba(73,66,61,0.90)] leading-7 space-y-4">
+                        <div>
+                            <p>You earn 10% of the eligible product spend when the order is marked completed. Shipping
+                                and paper bags are excluded.
+                            </p>
+                            <ul class="list-disc pl-5 mt-2 space-y-1">
+                                <li>No maximum points per transaction.</li>
+                                <li>Eligible only for regular-priced items (not strike-through price or bundle).</li>
+                                <li>If the cart mixes regular and bundle items, points apply to regular items only.</li>
+                                <li>If buying a bundle/discounted item with add-ons (espresso shot/topping), 10% points
+                                    apply to the add-on price only.</li>
+                                <li>Points are credited immediately after the order becomes completed.</li>
+                                <li>Points never expire.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </li>
 
-                <li>
-                    <h2 class="text-[#49423D] font-serif text-xl font-semibold mb-2">NFT Vouchers</h2>
-                    <ul class="text-[rgba(73,66,61,0.90)] leading-7 list-disc pl-5 space-y-1">
-                        <li>NFT Vouchers are digital coupons stored in your PoC wallet that can be redeemed for
-                            discounts, free products, or exclusive items.</li>
-                        <li>Each voucher includes its own validity period and redemption conditions.</li>
-                        <li>NFT vouchers may be transferred to other users within the PoC ecosystem.</li>
-                        <li>PoC is not responsible for expired vouchers or losses caused by user inaction or
-                            unauthorized access.</li>
-                    </ul>
-                </li>
 
                 <li>
                     <h2 class="text-[#49423D] font-serif text-xl font-semibold mb-2">Refunds and Cancellations</h2>
@@ -93,8 +86,8 @@
                             <li>Payment was charged but not recorded successfully (subject to verification).</li>
                         </ul>
                         <p>Refunds for crypto payments will be issued in USDT or USDC, equal to the amount received at
-                            the time of payment confirmation. Blockchain network fees, incorrect wallet details, or
-                            expired vouchers are non-refundable.</p>
+                            the time of payment confirmation. Blockchain network fees or incorrect wallet details are
+                            non-refundable.</p>
                     </div>
                 </li>
 

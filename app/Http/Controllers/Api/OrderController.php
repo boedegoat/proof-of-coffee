@@ -43,10 +43,13 @@ class OrderController extends Controller
             'pickup_option' => ['required', Rule::in(['asap', 'later_today', 'tomorrow'])],
             'pickup_at' => ['required_if:pickup_option,later_today,tomorrow', 'nullable', 'date'],
             'payment_method' => ['required', Rule::in(['QRIS', 'crypto'])],
-            'payment_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'payment_proof' => ['required_if:payment_method,QRIS', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'transactionHash' => ['required_if:payment_method,crypto', 'nullable', 'string', 'max:191'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:50'],
+            'items.*.eligible_for_points' => ['nullable', 'boolean'],
+            'redeem_points' => ['nullable', 'boolean'],
         ]);
 
         // Enforce pickup_at alignment with pickup_option in GMT+7 (Asia/Jakarta)
@@ -107,17 +110,39 @@ class OrderController extends Controller
             $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
 
             $subtotal = 0;
-            foreach ($validated['items'] as $item) {
+            $eligibleSubtotal = 0;
+            foreach ($validated['items'] as $idx => $item) {
                 $product = $products[$item['product_id']];
-                $subtotal += $product->price_cents * $item['quantity'];
+                $line = $product->price_cents * $item['quantity'];
+                $subtotal += $line;
+                $eligible = array_key_exists('eligible_for_points', $item) ? (bool) $item['eligible_for_points'] : true;
+                if ($eligible) {
+                    $eligibleSubtotal += $line;
+                }
             }
 
-            // Handle optional payment proof upload
+            // Handle optional payment proof upload (QRIS only)
             $paymentProofUrl = null;
             if ($request->hasFile('payment_proof')) {
                 $path = $request->file('payment_proof')->store('payment-proofs', 'public');
                 $paymentProofUrl = asset('storage/' . $path);
             }
+
+            // Handle crypto transaction hash (crypto only)
+            $txHash = null;
+            if (($validated['payment_method'] ?? null) === 'crypto') {
+                $txHash = $validated['transactionHash'] ?? null;
+            }
+
+            // Apply points redemption (cannot exceed eligible subtotal)
+            $redeem = (bool) ($validated['redeem_points'] ?? false);
+            $pointsToUse = 0;
+            if ($redeem && $user->loyalty_points > 0) {
+                $pointsToUse = (int) min($user->loyalty_points, $eligibleSubtotal);
+            }
+
+            $totalAfterPoints = max(0, $subtotal - $pointsToUse);
+            $pointsEarned = (int) floor($eligibleSubtotal * 0.10); // 10% of eligible subtotal
 
             $order = Order::create([
                 'user_id' => $user->id,
@@ -125,9 +150,12 @@ class OrderController extends Controller
                 'pickup_at' => $validated['pickup_at'] ?? null,
                 'status' => 'received',
                 'payment_method' => $validated['payment_method'],
+                'transaction_hash' => $txHash,
                 'payment_proof' => $paymentProofUrl,
                 'subtotal_cents' => $subtotal,
-                'total_cents' => $subtotal, // no taxes/fees yet
+                'total_cents' => $totalAfterPoints,
+                'points_spent' => $pointsToUse,
+                'points_earned' => $pointsEarned,
             ]);
 
             $itemsToCreate = [];
@@ -147,6 +175,11 @@ class OrderController extends Controller
 
             OrderItem::insert($itemsToCreate);
 
+            // Deduct redeemed points immediately
+            if ($pointsToUse > 0) {
+                $user->decrement('loyalty_points', $pointsToUse);
+            }
+
             return $order->load('items.product');
         });
     }
@@ -157,7 +190,17 @@ class OrderController extends Controller
             'status' => ['required', Rule::in(['received', 'processed', 'completed'])],
         ]);
 
-        $order->update(['status' => $request->input('status')]);
+        $prevStatus = $order->status;
+        $newStatus = $request->input('status');
+        $order->update(['status' => $newStatus]);
+
+        // Credit points when transitioning to completed; points do not expire
+        if ($prevStatus !== 'completed' && $newStatus === 'completed') {
+            $points = (int) ($order->points_earned ?? 0);
+            if ($points > 0) {
+                $order->user()->increment('loyalty_points', $points);
+            }
+        }
 
         return $order;
     }

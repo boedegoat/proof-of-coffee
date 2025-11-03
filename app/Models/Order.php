@@ -15,9 +15,12 @@ class Order extends Model
         'pickup_at',
         'status',
         'payment_method',
+        'transaction_hash',
         'payment_proof',
         'subtotal_cents',
         'total_cents',
+        'points_spent',
+        'points_earned',
     ];
 
     protected $casts = [
