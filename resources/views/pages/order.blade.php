@@ -71,6 +71,15 @@
     </section>
   </header>
 
+  {{-- SUCCESS BANNER (shown after successful payment) --}}
+  <section id="orderSuccessSection" hidden class="px-6 pt-4">
+    <div class="container">
+      <div class="banner banner-success">
+        <span id="orderSuccessText">Pembayaran berhasil — pesanan sedang diproses.</span>
+      </div>
+    </div>
+  </section>
+
   {{-- View Toggle --}}
   <section class="view-toggle relative py-9">
     <div class="container flex justify-center">
@@ -86,7 +95,6 @@
       </div>
     </div>
   </section>
-
 
   {{-- Products --}}
   <section id="productsSection" class="section-ruled">
@@ -106,7 +114,7 @@
             }
           }
           $priceInt = (int) ($product->price ?? 0);
-        @endphp
+          @endphp
           <div class="card border border-[#E0DEDB] product-card">
             <div class="aspect-square">
               <img
@@ -295,7 +303,7 @@
 </section>
 
 {{-- ============================
-     CRYPTO SCREEN (NEW)
+     CRYPTO SCREEN (NEW) — with Upload Proof
 ============================= --}}
 <section id="cryptoSection" hidden class="px-6 py-12">
   <div class="max-w-[1060px] mx-auto">
@@ -371,8 +379,26 @@
 
       <div id="pickupCrypto" class="mt-4"></div>
 
-      <div class="payment-actions">
-        <button id="completePaymentBtn" class="btn btn-primary w-full py-3.5">Complete Payment</button>
+      {{-- Upload bukti pembayaran untuk CRYPTO --}}
+      <div id="cryptoUploadWrap" hidden class="mt-6">
+        <div class="payment-card">
+          <h3 class="text-xl font-semibold text-[#37322F] mb-3">Upload Bukti Pembayaran (Crypto)</h3>
+
+          <label class="block border-2 border-dashed border-[#E0DEDB] rounded-xl p-10 text-center cursor-pointer bg-[rgba(55,50,47,0.02)]">
+            <input id="cryptoProofInput" type="file" accept="image/*" class="hidden">
+            <div id="cryptoProofEmpty" class="text-sm text-[#605A57]">Klik untuk pilih gambar (JPG/PNG/WebP, maks 5MB)</div>
+            <img id="cryptoProofPreview" src="" alt="Crypto payment proof" class="mx-auto max-h-[360px] rounded-lg hidden">
+          </label>
+
+          <div class="payment-actions mt-4">
+            <button id="cryptoUploadBtn" class="btn btn-primary py-3.5">Submit Payment Proof</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="payment-actions mt-4">
+        <button id="cryptoConfirmBtn" class="btn btn-primary w-full py-3.5">I have Sent the Crypto</button>
+        <button id="completePaymentBtn" class="btn btn-outline w-full py-3.5">Complete Payment (On-chain)</button>
       </div>
     </div>
   </div>

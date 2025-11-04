@@ -7,6 +7,7 @@ import './bootstrap';
      Cart state & elements
   ============================= */
   const LS_KEY = 'cart';
+  const LS_SUCCESS_KEY = 'poc_payment_success';
   let cart = [];
 
   // EL
@@ -29,16 +30,41 @@ import './bootstrap';
   const clearBtn    = document.getElementById('clearBtn');
   const toastEl     = document.getElementById('toast');
 
+  // success banner
+  const orderSuccessSection = document.getElementById('orderSuccessSection');
+  const orderSuccessText    = document.getElementById('orderSuccessText');
+
   /* ============================
      Utils
   ============================= */
   const fmt  = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
   const save = ()   => localStorage.setItem(LS_KEY, JSON.stringify(cart));
   const load = ()   => { try { cart = JSON.parse(localStorage.getItem(LS_KEY) || '[]') || []; } catch { cart = []; } };
-  const toast = (msg) => { toastEl.textContent = msg; toastEl.hidden = false; setTimeout(() => { toastEl.hidden = true; }, 2000); };
+  const toast = (msg) => { toastEl.textContent = msg; toastEl.hidden = false; setTimeout(() => { toastEl.hidden = true; }, 2200); };
 
   function subTotal() {
     return cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+  }
+
+  function show(el){ if(el){ el.hidden = false; el.style.display = ''; } }
+  function hide(el){ if(el){ el.hidden = true; el.style.display = 'none'; } }
+
+  function showSuccessBanner(text='Pembayaran berhasil — pesanan sedang diproses.'){
+    if(orderSuccessText) orderSuccessText.textContent = text;
+    if(orderSuccessSection){
+      show(orderSuccessSection);
+      setTimeout(()=> hide(orderSuccessSection), 4500);
+    }
+  }
+  function markSuccessForReload(){
+    try{ localStorage.setItem(LS_SUCCESS_KEY, '1'); } catch {}
+  }
+  function maybeShowSuccessOnLoad(){
+    const val = localStorage.getItem(LS_SUCCESS_KEY);
+    if(val === '1'){
+      showSuccessBanner();
+      localStorage.removeItem(LS_SUCCESS_KEY);
+    }
   }
 
   /* ============================
@@ -53,7 +79,7 @@ import './bootstrap';
   function renderSummary(){
     const subtotal = subTotal();
     subtotalEl.textContent = fmt(subtotal);
-    totalEl.textContent    = fmt(subtotal); // Total = subtotal (tanpa pajak & shipping)
+    totalEl.textContent    = fmt(subtotal);
   }
 
   function renderCartList(){
@@ -164,7 +190,7 @@ import './bootstrap';
 
   const idrTotalPayEl     = document.getElementById('idrTotalPay');
   const idrTotalQrisEl    = document.getElementById('idrTotalQris');
-  const idrTotalCryptoEl  = document.getElementById('idrTotalCrypto'); // optional
+  const idrTotalCryptoEl  = document.getElementById('idrTotalCrypto');
 
   const cryptoAddressInput = document.getElementById('cryptoAddressInput');
   const copyAddressBtn     = document.getElementById('copyAddressBtn');
@@ -176,9 +202,6 @@ import './bootstrap';
 
   const USD_PER_IDR = 1 / 16000;    // placeholder
   const ETH_PER_IDR = 1 / 75000000; // placeholder
-
-  function show(el){ if(el){ el.hidden = false; el.style.display = ''; } }
-  function hide(el){ if(el){ el.hidden = true; el.style.display = 'none'; } }
 
   function switchPanel(panel){
     [productsSection, cartSection, paymentSection, qrisSection, cryptoSection].forEach(hide);
@@ -195,7 +218,6 @@ import './bootstrap';
     if (idrTotalQrisEl)    idrTotalQrisEl.textContent    = fmt(sub);
     if (idrTotalCryptoEl)  idrTotalCryptoEl.textContent  = fmt(sub);
 
-    // quick estimate for default ETH view (crypto section will re-render with accurate choice)
     const estEth = +(sub * ETH_PER_IDR).toFixed(6);
     const estUsd = Math.round(sub * USD_PER_IDR);
     if (cryptoAmountEl) cryptoAmountEl.textContent = isFinite(estEth) ? `${estEth} ETH` : '—';
@@ -251,7 +273,7 @@ import './bootstrap';
   }
 
   /* ============================
-     Upload bukti QRIS
+     Upload helpers (shared)
   ============================= */
   function getCsrf() {
     const t = document.querySelector('meta[name="csrf-token"]');
@@ -286,6 +308,9 @@ import './bootstrap';
     reader.readAsDataURL(f);
   }
 
+  /* ============================
+     QRIS — upload proof
+  ============================= */
   const qrisUploadWrap    = document.getElementById('qrisUploadWrap');
   const qrisProofInput    = document.getElementById('qrisProofInput');
   const qrisProofPreview  = document.getElementById('qrisProofPreview');
@@ -295,7 +320,7 @@ import './bootstrap';
 
   if (qrisConfirmBtn) {
     qrisConfirmBtn.addEventListener('click', (ev) => {
-      // validasi pickup (lihat modul pickup)
+      // Validasi pickup bila tersedia
       if(typeof requirePickupOrToast === 'function' && !requirePickupOrToast('qris')){
         ev.preventDefault(); ev.stopImmediatePropagation(); return;
       }
@@ -312,7 +337,11 @@ import './bootstrap';
       try {
         await uploadProof('qris', f, { pickup_time: typeof selectedPickupQris !== 'undefined' ? selectedPickupQris : null });
         toast('Payment proof uploaded');
-        cart = []; save(); renderAll(); switchPanel('products');
+        cart = []; save(); renderAll();
+        // kembali ke Products + banner sukses
+        markSuccessForReload();
+        switchPanel('products'); switchView('products');
+        showSuccessBanner();
       } catch (e) {
         toast(e.message || 'Upload failed');
       } finally {
@@ -399,12 +428,12 @@ import './bootstrap';
     return true;
   }
 
-  // wrap switchPanel to render pickup when entering section
+  // wrap switchPanel to also prep crypto UI & pickup
   const _switchPanelOrig = switchPanel;
   switchPanel = function(panel){
     _switchPanelOrig(panel);
     ensurePickupRenderedFor(panel);
-    if (panel === 'crypto') ensureCryptoPanelReady(); // also prepare crypto UI
+    if (panel === 'crypto') ensureCryptoPanelReady();
   };
 
   /* ============================
@@ -432,7 +461,6 @@ import './bootstrap';
   }
 
   async function fetchRates(){
-    // TODO: Replace with real fetch to your backend or price oracle
     const jitter = (v, bp=0.003) => v * (1 + (Math.random()*bp*2 - bp));
     rates = {
       IDR_PER_USD: Math.round(jitter(rates.IDR_PER_USD)),
@@ -515,67 +543,77 @@ import './bootstrap';
     }
   }
 
-  // === On-chain templates (TODO integrate wallet) ===
-  async function onchainPayETHTemplate({ ethAmount, to, pickupTime, cartSnapshot }){
-    // TODO: call PoC::orderWithETH(...)
-    await new Promise(r=>setTimeout(r, 900));
-    return { ok:true, txHash:'0xethdeadbeef...' };
-  }
-  async function onchainPayTokenTemplate({ symbol, tokenAmount, decimals, to, pickupTime, cartSnapshot }){
-    // TODO: call PoC::orderWithToken(...)
-    await new Promise(r=>setTimeout(r, 900));
-    return { ok:true, txHash:`0x${symbol.toLowerCase()}cafebabe...` };
-  }
-  function snapshotCart(){
-    return cart.map(i=>({ id:i.id, name:i.name, price:i.price, qty:i.quantity }));
+  // (Tetap ada: contoh on-chain; tidak dipakai saat upload proof)
+  async function onchainPayETHTemplate(){ await new Promise(r=>setTimeout(r, 900)); return { ok:true, txHash:'0xethdeadbeef...' }; }
+  async function onchainPayTokenTemplate(){ await new Promise(r=>setTimeout(r, 900)); return { ok:true, txHash:'0xtokencafebabe...' }; }
+
+  /* ============================
+     CRYPTO — upload proof (NEW)
+  ============================= */
+  const cryptoUploadWrap   = document.getElementById('cryptoUploadWrap');
+  const cryptoProofInput   = document.getElementById('cryptoProofInput');
+  const cryptoProofPreview = document.getElementById('cryptoProofPreview');
+  const cryptoProofEmpty   = document.getElementById('cryptoProofEmpty');
+  const cryptoUploadBtn    = document.getElementById('cryptoUploadBtn');
+  const cryptoConfirmBtn   = document.getElementById('cryptoConfirmBtn') || document.querySelector('#cryptoSection #completePaymentBtn');
+
+  // klik "I have Sent the Crypto" => buka form upload (override on-chain handler)
+  if (cryptoConfirmBtn){
+    cryptoConfirmBtn.addEventListener('click', (ev)=>{
+      if(typeof requirePickupOrToast === 'function' && !requirePickupOrToast('crypto')){
+        ev.preventDefault(); ev.stopImmediatePropagation(); return;
+      }
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if(cryptoUploadWrap){ cryptoUploadWrap.hidden = false; cryptoUploadWrap.scrollIntoView({behavior:'smooth', block:'start'}); }
+    }, true);
   }
 
-  if(cryptoPayBtn){
-    cryptoPayBtn.addEventListener('click', async (ev)=>{
-      if(!requirePickupOrToast('crypto')){ ev.preventDefault(); return; }
+  if (cryptoProofInput) {
+    cryptoProofInput.addEventListener('change', ()=>{
+      previewSelected(cryptoProofInput, cryptoProofPreview, cryptoProofEmpty);
+    });
+  }
 
-      hideBanner();
-      setBtnLoading(cryptoPayBtn, true);
+  if (cryptoUploadBtn){
+    cryptoUploadBtn.addEventListener('click', async ()=>{
+      const f = cryptoProofInput?.files?.[0];
+      if(!f) return toast('Pilih gambar bukti pembayaran');
+
+      const est = computeEstimates();
+      const sel = getCryptoSelection();
+      const amountForServer = sel.type === 'ETH'
+        ? `${est.raw.eth}`
+        : `${est.raw.token} ${sel.raw?.symbol || sel.symbol}`;
+
+      const extra = {
+        address: cryptoAddressInput ? cryptoAddressInput.value : '',
+        network: est.network,
+        amount_crypto: amountForServer,
+        pickup_time: selectedPickupCrypto
+      };
+
+      cryptoUploadBtn.disabled = true;
+      cryptoUploadBtn.textContent = 'Uploading...';
       try{
-        const sel = getCryptoSelection();
-        const est = computeEstimates();
-        let resp;
-
-        if(sel.type === 'ETH'){
-          resp = await onchainPayETHTemplate({
-            ethAmount: est.raw.eth,
-            to: cryptoAddressInput ? cryptoAddressInput.value : '',
-            pickupTime: selectedPickupCrypto,
-            cartSnapshot: snapshotCart()
-          });
-        } else {
-          resp = await onchainPayTokenTemplate({
-            symbol: est.raw.symbol,
-            tokenAmount: est.raw.token,
-            decimals: est.raw.decimals,
-            to: cryptoAddressInput ? cryptoAddressInput.value : '',
-            pickupTime: selectedPickupCrypto,
-            cartSnapshot: snapshotCart()
-          });
-        }
-
-        if(!resp || !resp.ok) throw new Error('Transaction failed');
-
-        showBanner('success', `Payment submitted. TX: ${resp.txHash.slice(0,18)}…`);
-        toast('Payment submitted');
+        await uploadProof('crypto', f, extra);
+        toast('Crypto payment proof uploaded');
         cart = []; save(); renderAll();
+        // kembali ke Products + banner sukses
+        markSuccessForReload();
+        switchPanel('products'); switchView('products');
+        showSuccessBanner();
       }catch(e){
-        showBanner('error', e.message || 'Unable to process payment');
-        toast('Payment error');
+        toast(e.message || 'Upload failed');
       }finally{
-        setBtnLoading(cryptoPayBtn, false);
-        renderCryptoEstimates();
+        cryptoUploadBtn.disabled = false;
+        cryptoUploadBtn.textContent = 'Submit Payment Proof';
       }
     });
   }
 
-  // Seed rates initially
+  // Seed rates initially & show success if set
   updateRateTags();
+  maybeShowSuccessOnLoad();
 
   /* ============================
      Init
