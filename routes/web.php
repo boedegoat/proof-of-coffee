@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\MailController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
@@ -31,6 +33,42 @@ Route::post('/register', function (Request $r) {
     return back()->with('status', 'Register form submitted');
 });
 
+Route::get("/send-mail", [MailController::class, "index"]);
+
+Route::get('/queue', function () {
+  return view('pages.queue');
+})->name('queue');
+
+Route::post('/queue/advance', function (Request $request) {
+    // TODO: Update status order di database
+    return redirect()->route('queue')->with('status', 'Order status updated');
+})->name('queue.advance');
+
+Route::post('/queue/reset', function (Request $request) {
+    // TODO: Reset status order ke Waiting di database
+    return redirect()->route('queue')->with('status', 'Order status reset');
+})->name('queue.reset');
+
+Route::get('/transfer', function () {
+  return view('pages.transfer');
+})->name('transfer');
+
+Route::post('/transfer', function (Request $request) {
+    // Validasi
+    $balance = 1500.50; // TODO: Ambil dari database/user wallet
+    
+    $request->validate([
+        'recipient' => 'required|string',
+        'amount' => ['required', 'numeric', 'min:0.01', 'max:' . $balance],
+    ], [
+        'amount.max' => 'Amount cannot exceed your available balance.',
+    ]);
+
+    // TODO: Integrate with blockchain/backend API untuk transfer ERC-20
+
+    return redirect()->route('transfer')->with('status', 'Transfer successful! Transaction pending confirmation.');
+})->name('transfer.submit');
+
 Route::get('/order', function () {
     $products = collect([
         (object)['id'=>1,'name'=>'Root Access','description'=>'Bold and energizing classic Americano coffee.','price'=>10000,'image'=>'rootaccess.jpg'],
@@ -50,36 +88,3 @@ Route::get('/order', function () {
     return view('pages.order', compact('products'));
 })->name('order');
 */
-
-Route::post('/payment-proof', function (Request $request) {
-    $validated = $request->validate([
-        'method'        => 'required|in:qris',
-        'amount_idr'    => 'required|integer|min:0',
-        'proof'         => 'required|image|mimes:jpeg,png,jpg,webp|max:5120', // max 5MB
-        'address'       => 'nullable|string|max:120',
-        'network'       => 'nullable|string|max:80',
-        'amount_crypto' => 'nullable|string|max:40',
-    ]);
-
-    // Simpan file ke disk 'public' → storage/app/public/payment_proofs/...
-    $path = $request->file('proof')->store('payment_proofs', 'public');
-
-    // Simpan meta sebagai log JSONL (tidak perlu DB)
-    $meta = [
-        'method'        => $validated['method'],
-        'amount_idr'    => $validated['amount_idr'],
-        'address'       => $request->input('address'),
-        'network'       => $request->input('network'),
-        'amount_crypto' => $request->input('amount_crypto'),
-        'stored_at'     => now()->toISOString(),
-        'file'          => $path,
-        'ip'            => $request->ip(),
-        'ua'            => $request->userAgent(),
-    ];
-    Storage::disk('local')->append('payment_proofs/log.jsonl', json_encode($meta));
-
-    return response()->json([
-        'ok'       => true,
-        'file_url' => asset('storage/'.$path),
-    ]);
-});
