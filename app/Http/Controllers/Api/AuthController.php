@@ -4,58 +4,103 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\BlockchainClient;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
+use Exception;
 
 class AuthController extends Controller
 {
-    public function register(Request $request)
+    public function __construct(
+        private readonly BlockchainClient $blockchainClient,
+    ) {}
+
+    public function loginOtp(Request $request)
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::min(12)->mixedCase()->numbers()->symbols()],
-        ]);
+        $validated = $request->validate(
+            [
+                "email" => ["required", "email:rfc,dns"],
+            ],
+            [
+                "email.email" => "Email invalid",
+            ],
+        );
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
+        $data = $this->blockchainClient->login($validated["email"]);
+        $verificationToken = $data["verificationToken"];
 
-        $token = $user->createToken('auth_token')->plainTextToken;
-
-        return response()->json([
-            'user' => $user,
-            'token' => $token,
-        ], 201);
+        return redirect()
+            ->route("verify-otp", ["verificationToken" => $verificationToken])
+            ->with("status", "OTP sent to your email")
+            ->with("status_type", "success");
     }
 
-    public function login(Request $request)
+    public function verifyOtp(Request $request)
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            "verificationToken" => ["required", "string"],
+            "otp" => ["required", "string", "regex:/^\d{6}$/"],
         ]);
 
-        $user = User::where('email', $validated['email'])->first();
+        $verifyOtpData = $this->blockchainClient->verifyOtp(
+            $validated["verificationToken"],
+            $validated["otp"],
+        );
 
-        if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            return response()->json(['message' => 'Invalid credentials'], 422);
+        // extract email from verificationToken
+        $parts = explode(".", $validated["verificationToken"]);
+        $payload = $parts[1];
+        $payload = base64_decode($payload);
+        $payloadJson = json_decode($payload, true);
+        $email = $payloadJson["email"] ?? null;
+
+        if (!$email) {
+            throw new Exception("Email not found in token");
         }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        if (!$verifyOtpData["isWalletCreated"]) {
+            $createWalletData = $this->blockchainClient->createWallet(
+                $verifyOtpData["accessToken"],
+            );
+            $walletAddress = $createWalletData["address"];
+            $walletToken = $createWalletData["walletToken"];
+        } else {
+            $walletAddress = $verifyOtpData["address"];
+            $walletToken = $verifyOtpData["walletToken"];
+        }
 
-        return response()->json([
-            'user' => $user,
-            'token' => $token,
-        ]);
+        // get or create email
+        $user = User::firstOrCreate(
+            ["email" => $email],
+            [
+                "name" => "guest",
+                "wallet_address" => $walletAddress,
+            ],
+        );
+
+        Auth::login($user, true);
+
+        return redirect()
+            ->route("order")
+            ->cookie(
+                "wallet_token",
+                $walletToken,
+                60 * 24 * 30,
+                "/",
+                config("session.domain"),
+                app()->isProduction(),
+                true,
+                false,
+                "Lax",
+            );
     }
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out']);
+        Auth::logout(); // invalidates session + remember cookie + clears remember_token
+        return redirect("/")
+            ->with("status", "Logged out")
+            ->with("status_type", "success")
+            ->withoutCookie("wallet_token");
     }
 }

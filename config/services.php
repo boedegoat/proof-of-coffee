@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    'blockchain' => [
+        'xellar_base_url' => env('XELLAR_BASE_URL'),
+        'xellar_client_secret' => env('XELLAR_CLIENT_SECRET'),
+        'rpc_url' => env('RPC_URL'),
+        'chain_id' => env('CHAIN_ID'),
+        'poc_vault_address' => env('POC_VAULT_ADDRESS'),
+        'poc_token_address' => env('POC_TOKEN_ADDRESS'),
+        'poc_token_name' => env('POC_TOKEN_NAME'),
+        'poc_token_version' => env('POC_TOKEN_VERSION'),
+        'owner_private_key' => env('OWNER_PRIVATE_KEY'),
+        'owner_address' => env('OWNER_ADDRESS'),
+    ],
+
 ];
