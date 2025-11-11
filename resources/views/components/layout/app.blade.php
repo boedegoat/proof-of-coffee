@@ -16,8 +16,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@400&display=swap" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @stack('styles')
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 
 <body class="min-h-dvh bg-gray-50 text-gray-900 font-sans antialiased">
@@ -43,6 +44,24 @@
             </div>
         </div>
     </div>
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+    <script>
+        var notyf = new Notyf({
+            position: {
+                x: 'center',
+                y: 'top',
+            },
+        });
+        @if (session('status'))
+            var statusMessage = @json(session('status'));
+            var statusType = @json(session('status_type') ?? 'success');
+            if (statusType === 'error') {
+                notyf.error(statusMessage);
+            } else {
+                notyf.success(statusMessage);
+            }
+        @endif
+    </script>
     @stack('scripts')
 </body>
 
