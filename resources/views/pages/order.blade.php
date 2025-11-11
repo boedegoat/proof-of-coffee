@@ -102,32 +102,6 @@
                             </button>
                         </div>
                     </div>
-
-                    {{-- <div class="card border border-[#E0DEDB] product-card">
-                        <div class="aspect-square">
-                            <img src="{{ $img ?: 'https://placehold.co/400x400/f5f5f5/999999?text=Product' }}"
-                                alt="{{ $product->name }}">
-                        </div>
-
-                        <div class="flex flex-col gap-3 flex-1">
-                            <div>
-                                <h4 class="text-[rgba(55,50,47,.90)] font-serif font-bold text-xl leading-7 mb-1">
-                                    {{ $product->name }}
-                                </h4>
-                                <p class="text-muted text-sm">{{ $product->description }}</p>
-                            </div>
-
-                            <div class="mt-auto">
-                                <p class="price">Rp {{ number_format($priceInt, 0, ',', '.') }}</p>
-                            </div>
-                        </div>
-
-                        <button class="btn btn-primary w-full py-[10px] relative" data-role="add-to-cart"
-                            data-id="{{ (int) $product->id }}" data-name="{{ e($product->name) }}"
-                            data-price="{{ $priceInt }}" data-img="{{ $img ?: '' }}">
-                            <span>Add to Cart</span>
-                        </button>
-                    </div> --}}
                 @endforeach
             </div>
         </div>
@@ -177,82 +151,306 @@
         </div>
     </section>
 
-    <script>
-        (function() {
-            'use strict';
+    <<<<<<< HEAD {{-- ============================
+     PAYMENT SELECTOR (NEW)
+============================= --}} <section id="paymentSection" hidden
+        class="px-6 py-12 border-t border-[rgba(55,50,47,0.12)]">
+        <div class="max-w-[1060px] mx-auto">
+            <button id="paymentBackBtn" class="text-sm text-[#605A57] mb-6 hover:underline">← Back to Cart</button>
 
-            const LS_KEY = 'cart';
-            let cart = [];
+            <div class="payment-card">
+                <h2 class="text-3xl font-semibold text-[#37322F] mb-1">Select Payment Method</h2>
+                <p class="text-sm text-[#605A57] mb-6">Choose how you would like to pay for your order</p>
 
-            // EL
-            const toggleWrap = document.getElementById('toggleWrap');
-            const btnProducts = document.getElementById('btnProducts');
-            const btnCart = document.getElementById('btnCart');
-            const cartBadge = document.getElementById('cartBadge');
+                <div class="pay-methods mb-6">
+                    <label class="pay-option">
+                        <input id="paymentOptionQris" type="radio" name="payment" value="qris" checked>
+                        <div class="pay-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <rect x="3" y="3" width="6" height="6" rx="1"></rect>
+                                <rect x="15" y="3" width="6" height="6" rx="1"></rect>
+                                <rect x="3" y="15" width="6" height="6" rx="1"></rect>
+                                <path d="M15 15h2v2h-2zM19 15h2v6h-6v-2h4z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="pay-title">QRIS</div>
+                            <div class="pay-sub">Bayar instan dengan e-wallet</div>
+                        </div>
+                    </label>
 
-            const productsSection = document.getElementById('productsSection');
-            const cartSection = document.getElementById('cartSection');
-            const cartEmpty = document.getElementById('cartEmpty');
-            const cartFilled = document.getElementById('cartFilled');
-            const cartItemsEl = document.getElementById('cartItems');
+                    <label class="pay-option">
+                        <input id="paymentOptionCrypto" type="radio" name="payment" value="crypto">
+                        <div class="pay-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <circle cx="12" cy="12" r="9"></circle>
+                                <path d="M9 8h4.5a2.5 2.5 0 0 1 0 5H9V8zm0 5h5.5a2.5 2.5 0 1 1 0 5H9v-5z"
+                                    opacity=".25"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="pay-title">Crypto</div>
+                            <div class="pay-sub">Bayar dengan aset kripto</div>
+                        </div>
+                    </label>
+                </div>
 
-            const subtotalEl = document.getElementById('subtotalAmount');
-            const totalEl = document.getElementById('totalAmount');
+                <div class="pay-figure mb-6">
+                    <div class="pay-row">
+                        <span class="pay-label">Total Amount</span>
+                        <span class="pay-value">Rp <span id="idrTotalPay">0</span></span>
+                    </div>
+                </div>
 
-            const browseBtn = document.getElementById('browseBtn');
-            const checkoutBtn = document.getElementById('checkoutBtn');
-            const clearBtn = document.getElementById('clearBtn');
-            const toastEl = document.getElementById('toast');
+                <div class="payment-actions">
+                    <button id="paymentContinueBtn" class="btn btn-primary w-full py-3">Continue to Payment</button>
+                </div>
+            </div>
+        </div>
+        </section>
 
-            // Utils
-            const fmt = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
-            const save = () => localStorage.setItem(LS_KEY, JSON.stringify(cart));
-            const load = () => {
-                try {
-                    cart = JSON.parse(localStorage.getItem(LS_KEY) || '[]') || [];
-                } catch {
-                    cart = [];
+        {{-- ============================
+     QRIS SCREEN (NEW)
+============================= --}}
+        <section id="qrisSection" hidden class="px-6 py-12">
+            <div class="max-w-[1060px] mx-auto">
+                <button id="qrisBackBtn" class="text-sm text-[#605A57] mb-6 hover:underline">← Back to
+                    Payment</button>
+
+                <div class="payment-card text-center">
+                    <h2 class="text-3xl font-semibold text-[#37322F] mb-1">Scan QR Code</h2>
+                    <p class="text-sm text-[#605A57] mb-6">Gunakan aplikasi e-wallet kamu untuk scan & bayar</p>
+
+                    <div class="qr-box mb-6">
+                        <img src="{{ asset('images/qris.png') }}" alt="QRIS Code"
+                            class="max-w-full max-h-full rounded-xl object-contain" loading="lazy">
+                    </div>
+
+                    <div class="crypto-card mb-6">
+                        <div class="text-sm text-[#605A57] mb-1">Amount to Pay</div>
+                        <div class="text-3xl font-bold text-[#37322F]">Rp <span id="idrTotalQris">0</span></div>
+                    </div>
+
+                    <div class="note note-warn text-left mb-6">
+                        <strong class="text-[#37322F]">Penting:</strong> Setelah pembayaran, simpan bukti pembayaran
+                        (screenshot) untuk verifikasi.
+                    </div>
+
+                    <div id="pickupQris" class="mt-4"></div>
+
+                    <div id="qrisUploadWrap" hidden class="mt-6">
+                        <div class="payment-card">
+                            <h3 class="text-xl font-semibold text-[#37322F] mb-3">Upload Bukti Pembayaran (QRIS)</h3>
+
+                            <label
+                                class="block border-2 border-dashed border-[#E0DEDB] rounded-xl p-10 text-center cursor-pointer bg-[rgba(55,50,47,0.02)]">
+                                <input id="qrisProofInput" type="file" accept="image/*" class="hidden">
+                                <div id="qrisProofEmpty" class="text-sm text-[#605A57]">Klik untuk pilih gambar
+                                    (JPG/PNG/WebP, maks 5MB)</div>
+                                <img id="qrisProofPreview" src="" alt="Payment proof"
+                                    class="mx-auto max-h-[360px] rounded-lg hidden">
+                            </label>
+
+                            <div class="payment-actions mt-4">
+                                <button id="qrisUploadBtn" class="btn btn-primary py-3.5">Submit Payment
+                                    Proof</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="completePaymentBtn" class="btn btn-primary w-full py-3.5">I have Made the
+                        Payment</button>
+                </div>
+            </div>
+        </section>
+
+        {{-- ============================
+     CRYPTO SCREEN (NEW) — with Upload Proof
+============================= --}}
+        <section id="cryptoSection" hidden class="px-6 py-12">
+            <div class="max-w-[1060px] mx-auto">
+                <button id="cryptoBackBtn" class="text-sm text-[#605A57] mb-6 hover:underline">← Back to
+                    Payment</button>
+
+                <div class="payment-card">
+                    <h2 class="text-3xl font-semibold text-[#37322F] mb-4">Crypto Payment</h2>
+
+                    <div class="flow-steps">
+                        <div class="flow-step is-active">OFFCHAIN: convert</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-step">ONCHAIN: call contract</div>
+                    </div>
+
+                    <div class="asset-wrap">
+                        <div class="asset-row">
+                            <label class="asset-chip">
+                                <input id="assetOptionEth" type="radio" name="cryptoAsset" value="ETH" checked>
+                                <span>ETH</span>
+                            </label>
+                        </div>
+                        <select id="tokenSymbolSelect" class="token-select">
+                            <option value="USDT">USDT</option>
+                            <option value="USDC">USDC</option>
+                        </select>
+                    </div>
+
+                    <div class="asset-row" style="margin-top:8px">
+                        <label class="asset-chip">
+                            <input id="assetOptionToken" type="radio" name="cryptoAsset" value="TOKEN">
+                            <span>ERC-20 (USDT/USDC)</span>
+                        </label>
+                    </div>
+
+                    <div class="rate-line">
+                        <span id="rateEthTag" class="rate-tag">1 ETH ≈ Rp —</span>
+                        <span id="rateUsdTag" class="rate-tag">1 USD ≈ Rp —</span>
+                        <button id="rateRefreshBtn" type="button"
+                            class="btn btn-outline btn-sm rate-refresh">Refresh</button>
+                    </div>
+
+                    <div class="est-line">
+                        <span class="est-label">Network</span>
+                        <span id="networkPill" class="network-pill">Ethereum (ERC-20)</span>
+                    </div>
+
+                    <div class="bg-white border border-[#E0DEDB] rounded-xl p-4 flex items-start justify-between mb-4">
+                        <div>
+                            <div class="pay-row"><span class="pay-label">Network:</span></div>
+                            <div class="pay-row"><span class="pay-label">Amount:</span></div>
+                            <div class="pay-row"><span class="pay-label">USD Value:</span></div>
+                        </div>
+                        <div class="text-right">
+                            <div id="cryptoNetwork" class="pay-label font-semibold">Ethereum (ERC-20)</div>
+                            <div id="cryptoAmount" class="font-semibold text-[#37322F]">—</div>
+                            <div id="cryptoUsd" class="text-sm text-[#605A57]">—</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="cryptoAddressInput" class="block text-sm text-[#37322F] font-medium mb-2">Send
+                            Payment To:</label>
+                        <div class="flex gap-2">
+                            <input id="cryptoAddressInput" type="text" class="readonly-input"
+                                value="0x742d35Cc6634C0532925a3b844Bc9e7599f0bEbc">
+                            <button id="copyAddressBtn" type="button" class="btn btn-outline btn-sm">Copy</button>
+                        </div>
+                    </div>
+
+                    <div id="cryptoBanner" class="banner banner-info" hidden></div>
+
+                    <div class="note note-warn mt-4 mb-6">
+                        ⚠️ Mohon cek kembali alamat wallet sebelum mengirim pembayaran.
+                    </div>
+
+                    <div id="pickupCrypto" class="mt-4"></div>
+
+                    {{-- Upload bukti pembayaran untuk CRYPTO --}}
+                    <div id="cryptoUploadWrap" hidden class="mt-6">
+                        <div class="payment-card">
+                            <h3 class="text-xl font-semibold text-[#37322F] mb-3">Upload Bukti Pembayaran (Crypto)</h3>
+
+                            <label
+                                class="block border-2 border-dashed border-[#E0DEDB] rounded-xl p-10 text-center cursor-pointer bg-[rgba(55,50,47,0.02)]">
+                                <input id="cryptoProofInput" type="file" accept="image/*" class="hidden">
+                                <div id="cryptoProofEmpty" class="text-sm text-[#605A57]">Klik untuk pilih gambar
+                                    (JPG/PNG/WebP, maks 5MB)</div>
+                                <img id="cryptoProofPreview" src="" alt="Crypto payment proof"
+                                    class="mx-auto max-h-[360px] rounded-lg hidden">
+                            </label>
+
+                            <div class="payment-actions mt-4">
+                                <button id="cryptoUploadBtn" class="btn btn-primary py-3.5">Submit Payment
+                                    Proof</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-actions mt-4">
+                        <button id="cryptoConfirmBtn" class="btn btn-primary w-full py-3.5">I have Sent the
+                            Crypto</button>
+                        <button id="completePaymentBtn" class="btn btn-outline w-full py-3.5">Complete Payment
+                            (On-chain)</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <script>
+            (function() {
+                'use strict';
+
+                const LS_KEY = 'cart';
+                let cart = [];
+
+                // EL
+                const toggleWrap = document.getElementById('toggleWrap');
+                const btnProducts = document.getElementById('btnProducts');
+                const btnCart = document.getElementById('btnCart');
+                const cartBadge = document.getElementById('cartBadge');
+
+                const productsSection = document.getElementById('productsSection');
+                const cartSection = document.getElementById('cartSection');
+                const cartEmpty = document.getElementById('cartEmpty');
+                const cartFilled = document.getElementById('cartFilled');
+                const cartItemsEl = document.getElementById('cartItems');
+
+                const subtotalEl = document.getElementById('subtotalAmount');
+                const totalEl = document.getElementById('totalAmount');
+
+                const browseBtn = document.getElementById('browseBtn');
+                const checkoutBtn = document.getElementById('checkoutBtn');
+                const clearBtn = document.getElementById('clearBtn');
+                const toastEl = document.getElementById('toast');
+
+                // Utils
+                const fmt = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
+                const save = () => localStorage.setItem(LS_KEY, JSON.stringify(cart));
+                const load = () => {
+                    try {
+                        cart = JSON.parse(localStorage.getItem(LS_KEY) || '[]') || [];
+                    } catch {
+                        cart = [];
+                    }
+                };
+                const toast = (msg) => {
+                    toastEl.textContent = msg;
+                    toastEl.hidden = false;
+                    setTimeout(() => {
+                        toastEl.hidden = true;
+                    }, 2000);
+                };
+
+                // Render
+                function renderBadge() {
+                    const count = cart.reduce((s, i) => s + i.quantity, 0);
+                    if (count > 0) {
+                        cartBadge.style.display = 'inline-block';
+                        cartBadge.textContent = String(count);
+                    } else {
+                        cartBadge.style.display = 'none';
+                        cartBadge.textContent = '0';
+                    }
                 }
-            };
-            const toast = (msg) => {
-                toastEl.textContent = msg;
-                toastEl.hidden = false;
-                setTimeout(() => {
-                    toastEl.hidden = true;
-                }, 2000);
-            };
 
-            // Render
-            function renderBadge() {
-                const count = cart.reduce((s, i) => s + i.quantity, 0);
-                if (count > 0) {
-                    cartBadge.style.display = 'inline-block';
-                    cartBadge.textContent = String(count);
-                } else {
-                    cartBadge.style.display = 'none';
-                    cartBadge.textContent = '0';
+                function renderSummary() {
+                    const subtotal = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+                    subtotalEl.textContent = fmt(subtotal);
+                    totalEl.textContent = fmt(subtotal); // Total = subtotal (tanpa pajak & shipping)
                 }
-            }
 
-            function renderSummary() {
-                const subtotal = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-                subtotalEl.textContent = fmt(subtotal);
-                totalEl.textContent = fmt(subtotal); // Total = subtotal (tanpa pajak & shipping)
-            }
-
-            function renderCartList() {
-                if (cart.length === 0) {
-                    cartEmpty.hidden = false;
-                    cartFilled.hidden = true;
-                    return;
-                }
-                cartEmpty.hidden = true;
-                cartFilled.hidden = false;
-                cartItemsEl.innerHTML = '';
-                cart.forEach((item, index) => {
-                    const row = document.createElement('div');
-                    row.className = 'cart-row';
-                    row.innerHTML = `
+                function renderCartList() {
+                    if (cart.length === 0) {
+                        cartEmpty.hidden = false;
+                        cartFilled.hidden = true;
+                        return;
+                    }
+                    cartEmpty.hidden = true;
+                    cartFilled.hidden = false;
+                    cartItemsEl.innerHTML = '';
+                    cart.forEach((item, index) => {
+                        const row = document.createElement('div');
+                        row.className = 'cart-row';
+                        row.innerHTML = `
         <div class="cart-thumb">
           <img src="${item.image || 'https://placehold.co/96x96/f5f5f5/999999?text=Product'}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;">
         </div>
@@ -274,96 +472,96 @@
           </div>
         </div>
       `;
-                    cartItemsEl.appendChild(row);
+                        cartItemsEl.appendChild(row);
+                    });
+                }
+
+                function renderAll() {
+                    renderBadge();
+                    renderSummary();
+                    renderCartList();
+                }
+
+                // View switch
+                function switchView(mode) {
+                    const isProducts = mode === 'products';
+                    productsSection.hidden = !isProducts;
+                    cartSection.hidden = isProducts;
+                    toggleWrap.classList.toggle('mode-products', isProducts);
+                    toggleWrap.classList.toggle('mode-cart', !isProducts);
+                    btnProducts.classList.toggle('is-active', isProducts);
+                    btnCart.classList.toggle('is-active', !isProducts);
+                }
+
+                // Events
+                btnProducts.addEventListener('click', () => switchView('products'));
+                btnCart.addEventListener('click', () => switchView('cart'));
+                browseBtn?.addEventListener('click', () => switchView('products'));
+
+                document.addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-role="add-to-cart"]');
+                    if (!btn) return;
+                    const id = parseInt(btn.getAttribute('data-id'), 10);
+                    const name = btn.getAttribute('data-name') || 'Product';
+                    const price = parseInt(btn.getAttribute('data-price'), 10) || 0;
+                    const img = btn.getAttribute('data-img') || '';
+                    const existing = cart.find(i => i.id === id);
+                    if (existing) existing.quantity += 1;
+                    else cart.push({
+                        id,
+                        name,
+                        price,
+                        image: img,
+                        quantity: 1
+                    });
+                    save();
+                    renderAll();
+                    toast(`${name} added to cart!`);
                 });
-            }
 
-            function renderAll() {
-                renderBadge();
-                renderSummary();
-                renderCartList();
-            }
-
-            // View switch
-            function switchView(mode) {
-                const isProducts = mode === 'products';
-                productsSection.hidden = !isProducts;
-                cartSection.hidden = isProducts;
-                toggleWrap.classList.toggle('mode-products', isProducts);
-                toggleWrap.classList.toggle('mode-cart', !isProducts);
-                btnProducts.classList.toggle('is-active', isProducts);
-                btnCart.classList.toggle('is-active', !isProducts);
-            }
-
-            // Events
-            btnProducts.addEventListener('click', () => switchView('products'));
-            btnCart.addEventListener('click', () => switchView('cart'));
-            browseBtn?.addEventListener('click', () => switchView('products'));
-
-            document.addEventListener('click', (e) => {
-                const btn = e.target.closest('[data-role="add-to-cart"]');
-                if (!btn) return;
-                const id = parseInt(btn.getAttribute('data-id'), 10);
-                const name = btn.getAttribute('data-name') || 'Product';
-                const price = parseInt(btn.getAttribute('data-price'), 10) || 0;
-                const img = btn.getAttribute('data-img') || '';
-                const existing = cart.find(i => i.id === id);
-                if (existing) existing.quantity += 1;
-                else cart.push({
-                    id,
-                    name,
-                    price,
-                    image: img,
-                    quantity: 1
+                cartItemsEl.addEventListener('click', (e) => {
+                    const decBtn = e.target.closest('[data-role="dec"]');
+                    const incBtn = e.target.closest('[data-role="inc"]');
+                    const rmBtn = e.target.closest('[data-role="remove"]');
+                    if (decBtn) {
+                        const idx = parseInt(decBtn.getAttribute('data-index'), 10);
+                        cart[idx].quantity -= 1;
+                        if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+                        save();
+                        renderAll();
+                    } else if (incBtn) {
+                        const idx = parseInt(incBtn.getAttribute('data-index'), 10);
+                        cart[idx].quantity += 1;
+                        save();
+                        renderAll();
+                    } else if (rmBtn) {
+                        const idx = parseInt(rmBtn.getAttribute('data-index'), 10);
+                        const name = cart[idx]?.name || 'Item';
+                        cart.splice(idx, 1);
+                        save();
+                        renderAll();
+                        toast(`${name} removed from cart`);
+                    }
                 });
-                save();
+
+                clearBtn.addEventListener('click', () => {
+                    if (confirm('Clear your cart?')) {
+                        cart = [];
+                        save();
+                        renderAll();
+                        toast('Cart cleared');
+                    }
+                });
+                checkoutBtn.addEventListener('click', () => {
+                    if (cart.length === 0) return;
+                    toast('Proceeding to checkout...');
+                    // TODO: window.location.href = '/checkout';
+                });
+
+                // Init
+                load();
                 renderAll();
-                toast(`${name} added to cart!`);
-            });
-
-            cartItemsEl.addEventListener('click', (e) => {
-                const decBtn = e.target.closest('[data-role="dec"]');
-                const incBtn = e.target.closest('[data-role="inc"]');
-                const rmBtn = e.target.closest('[data-role="remove"]');
-                if (decBtn) {
-                    const idx = parseInt(decBtn.getAttribute('data-index'), 10);
-                    cart[idx].quantity -= 1;
-                    if (cart[idx].quantity <= 0) cart.splice(idx, 1);
-                    save();
-                    renderAll();
-                } else if (incBtn) {
-                    const idx = parseInt(incBtn.getAttribute('data-index'), 10);
-                    cart[idx].quantity += 1;
-                    save();
-                    renderAll();
-                } else if (rmBtn) {
-                    const idx = parseInt(rmBtn.getAttribute('data-index'), 10);
-                    const name = cart[idx]?.name || 'Item';
-                    cart.splice(idx, 1);
-                    save();
-                    renderAll();
-                    toast(`${name} removed from cart`);
-                }
-            });
-
-            clearBtn.addEventListener('click', () => {
-                if (confirm('Clear your cart?')) {
-                    cart = [];
-                    save();
-                    renderAll();
-                    toast('Cart cleared');
-                }
-            });
-            checkoutBtn.addEventListener('click', () => {
-                if (cart.length === 0) return;
-                toast('Proceeding to checkout...');
-                // TODO: window.location.href = '/checkout';
-            });
-
-            // Init
-            load();
-            renderAll();
-            switchView('products');
-        })();
-    </script>
+                switchView('products');
+            })();
+        </script>
 </x-layout.app>
