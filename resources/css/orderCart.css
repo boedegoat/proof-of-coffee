@@ -84,11 +84,8 @@ body{ background:#FBFAF9; color:var(--ink); }
 .text-muted{ color:var(--muted); }
 .center{ text-align:center; }
 
-/* ============ Toggle Products / Cart (KODE FINAL YANG BENAR) ============ */
-.view-toggle {
-  padding: 36px 24px;
-}
-
+/* ============ Toggle Products / Cart ============ */
+.view-toggle { padding: 36px 24px; }
 .toggle-wrap {
   position: relative;
   padding: 12px;
@@ -97,27 +94,23 @@ body{ background:#FBFAF9; color:var(--ink); }
   border-radius: 12px;
   backdrop-filter: saturate(1.5) blur(44px) brightness(1.1);
 }
-
-/* 2 kolom simetris, DENGAN GAP */
 .toggle {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px; /* <-- JARAK BARU 8px */
+  gap: 8px;
   border-radius: 999px;
   border: .5px solid rgba(55, 50, 47, .08);
   background: rgba(55, 50, 47, .10);
   padding: 4px;
   align-items: stretch;
 }
-
-/* Thumb dibawah label & disesuaikan untuk GAP */
 .toggle-thumb {
   position: absolute;
   top: 4px;
   bottom: 4px;
   left: 4px;
-  right: calc(50% + 4px); /* <-- Disesuaikan untuk 8px gap */
+  right: calc(50% + 4px);
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .08);
@@ -125,69 +118,29 @@ body{ background:#FBFAF9; color:var(--ink); }
   z-index: 1;
   transition: left .25s ease, right .25s ease;
 }
+.mode-cart .toggle-thumb { left: calc(50% + 4px); right: 4px; }
 
-.mode-cart .toggle-thumb {
-  left: calc(50% + 4px); /* <-- Disesuaikan untuk 8px gap */
-  right: 4px;
-}
-
-/* --- Toggle pills --- */
 .pill{
-  position: relative;         /* supaya badge bisa absolute di dalam tombol */
-  z-index: 2;                 /* di atas toggle-thumb */
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   border-radius: 999px;
-  padding: 0 20px;            /* padding dasar */
-  gap: 8px;                   /* spasi antara text & elemen lain */
+  padding: 0 20px; gap: 8px;
   font: 500 13px/1 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
   color:#6B7280;
-  background: transparent;
-  appearance: none;
-  border: 0;
+  background: transparent; border: 0;
 }
-
-/* kalau ada badge, sisihkan ruang ekstra di kanan */
-.pill.has-badge{
-  padding-right: 44px;        /* ruang untuk badge supaya teks tidak ketabrak */
-}
-
-/* --- Badge di dalam tombol Cart --- */
+.pill.has-badge{ padding-right: 44px; }
 .pill .badge{
-  position: absolute;
-  right: 10px;                /* tempel di sisi kanan tombol */
-  top: 50%;
-  transform: translateY(-50%);
-  min-width: 18px;
-  height: 18px;
-  padding: 0 6px;
-  border-radius: 999px;
-  display: none;              /* JS akan set inline-block saat ada item */
-  font-size: 11px;
-  line-height: 18px;
-  text-align: center;
-  color: #fff;
-  background: #6B7280;
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  min-width:18px; height:18px; padding:0 6px;
+  border-radius:999px; display:none;
+  font-size:11px; line-height:18px; text-align:center; color:#fff; background:#6B7280;
 }
-
-/* saat mode-cart, warnanya lebih kontras (opsional) */
 .mode-cart .badge{ background:#37322F; }
-
-/* pastikan toggle tumb tetap di bawah teks/badge */
-.toggle-thumb{
-  z-index: 1;
-  pointer-events: none;
-}
-
-/* badge angka cart */
-.badge{
-  display:none; min-width:18px; text-align:center;
-  padding:.125rem .375rem; border-radius:999px;
-  font-size:10px; line-height:1; color:#fff; background:#6B7280;
-}
+.badge{ display:none; min-width:18px; text-align:center; padding:.125rem .375rem; border-radius:999px; font-size:10px; line-height:1; color:#fff; background:#6B7280; }
 .mode-cart .badge{ background:#37322F; }
 
 /* ============ Grid produk ============ */
@@ -211,13 +164,8 @@ body{ background:#FBFAF9; color:var(--ink); }
   overflow:hidden; border-radius:10px;
   background:rgba(55,50,47,.03);
 }
-.aspect-square > img{
-  position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
-}
-.price{
-  margin:0; color:#37322F;
-  font:600 28px/40px serif;
-}
+.aspect-square > img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.price{ margin:0; color:#37322F; font:600 28px/40px serif; }
 
 /* ============ Buttons ============ */
 .btn{ display:inline-flex; align-items:center; justify-content:center; border-radius:99px; gap:8px; cursor:pointer; user-select:none; }
@@ -225,6 +173,14 @@ body{ background:#FBFAF9; color:var(--ink); }
 .btn-primary:hover{ opacity:.9; }
 .btn-outline{ border:1px solid #E0DEDB; color:#37322F; background:transparent; }
 .btn-outline:hover{ background:rgba(55,50,47,.03); }
+.btn-sm{ padding:8px 12px; font:500 13px system-ui; border-radius:10px; }
+
+.btn-loading{ pointer-events:none; opacity:.85; }
+.spinner{
+  width:16px; height:16px; border:2px solid currentColor; border-right-color:transparent;
+  border-radius:50%; display:inline-block; animation:spin .8s linear infinite;
+}
+@keyframes spin{ to { transform: rotate(360deg); } }
 
 /* ============ Cart list ============ */
 .cart-row{
@@ -235,12 +191,9 @@ body{ background:#FBFAF9; color:var(--ink); }
   width:96px; height:96px; border-radius:10px; overflow:hidden;
   background:rgba(55,50,47,.03); flex-shrink:0;
 }
-.qty-btn{
-  width:32px; height:32px; padding:0;
-  border-radius:8px; border:1px solid #E0DEDB;
-}
+.qty-btn{ width:32px; height:32px; padding:0; border-radius:8px; border:1px solid #E0DEDB; }
 
-/* ============ Summary card & Toast ============ */
+/* ============ Summary & Toast ============ */
 .summary-card{ position:sticky; top:24px; }
 .summary-line{ display:flex; justify-content:space-between; font:400 14px system-ui; margin:6px 0; }
 .summary-strong{ font:700 18px serif; color:#37322F; }
@@ -252,3 +205,101 @@ body{ background:#FBFAF9; color:var(--ink); }
   box-shadow:0 6px 16px rgba(0,0,0,.2);
   z-index:50; font:500 14px system-ui;
 }
+
+/* ============ Payment Selector (QRIS & Crypto) ============ */
+.payment-card{
+  background:#FFF; border:1px solid #E0DEDB; border-radius:16px;
+  padding:24px; box-shadow:0 8px 24px rgba(0,0,0,.04);
+}
+.pay-methods{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:640px){ .pay-methods{ grid-template-columns:1fr; } }
+
+.pay-option{
+  display:flex; align-items:center; gap:12px;
+  padding:16px; border:2px solid #E0DEDB; border-radius:14px;
+  background:#FFF; cursor:pointer;
+  transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+}
+.pay-option:hover{ border-color:var(--border-weak); box-shadow:0 4px 12px rgba(0,0,0,.06); }
+.pay-option:has(input:checked), .pay-option.active{ border-color:var(--ink); background:rgba(55,50,47,.02); }
+.pay-option input[type="radio"]{ width:18px; height:18px; accent-color:var(--ink); }
+.pay-icon{ width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:rgba(55,50,47,.06); color:var(--ink); flex-shrink:0; }
+.pay-title{ font:700 16px system-ui; color:var(--ink); }
+.pay-sub{ font:400 12px system-ui; color:#605A57; }
+
+.pay-figure{ margin-top:16px; padding-top:16px; border-top:1px solid #E0DEDB; }
+.pay-row{ display:flex; justify-content:space-between; align-items:center; margin:6px 0; }
+.pay-label{ font:400 14px system-ui; color:#605A57; }
+.pay-value{ font:700 22px system-ui; color:var(--ink); }
+
+/* QR placeholder/box */
+.qr-box{
+  width:100%; max-width:300px; aspect-ratio:1/1; margin:0 auto;
+  border:2px solid #E0DEDB; border-radius:16px; padding:20px;
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  color:#605A57;
+  background:
+    linear-gradient(135deg,#f5f5f5 25%,transparent 25%),
+    linear-gradient(225deg,#f5f5f5 25%,transparent 25%),
+    linear-gradient(45deg,#f5f5f5 25%,transparent 25%),
+    linear-gradient(315deg,#f5f5f5 25%,#e0e0e0 25%);
+  background-position:10px 0, 10px 0, 0 0, 0 0;
+  background-size:20px 20px;
+}
+
+/* Crypto detail */
+.crypto-card{
+  background:rgba(107,79,58,.05);
+  border:1px solid rgba(107,79,58,.2);
+  border-radius:12px; padding:14px;
+}
+.readonly-input{
+  width:100%; padding:12px 14px;
+  border:1px solid #E0DEDB; border-radius:10px;
+  background:#FAFAF9; color:#444;
+  font:500 13px ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+.readonly-input:focus{ outline:none; border-color:#C7C4C1; box-shadow:none; }
+
+/* Notes / alerts & banners */
+.note{ border-radius:12px; padding:12px 14px; font:400 13px system-ui; }
+.note-warn{ background:rgba(255,193,7,.1); border:1px solid rgba(255,193,7,.32); color:#7a5a00; }
+.note-info{ background:rgba(107,79,58,.08); border:1px solid rgba(107,79,58,.24); color:#4c3a2d; }
+
+.banner{
+  border-radius:12px; padding:12px 14px; font:500 14px system-ui; margin-bottom:14px;
+  border:1px solid transparent;
+}
+.banner-success{ background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.35); color:#166534; }
+.banner-error{ background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.35); color:#7f1d1d; }
+.banner-info{ background:rgba(107,79,58,.08); border-color:rgba(107,79,58,.24); color:#4c3a2d; }
+
+/* Actions layout */
+.payment-actions{ display:grid; gap:10px; }
+
+/* Spacing fine-tune QRIS */
+#qrisSection .qr-box{ margin-bottom:32px; }
+#qrisSection .crypto-card{
+  margin-top:20px; margin-bottom:24px;
+  padding-top:22px; padding-bottom:22px; border-radius:14px;
+}
+
+/* ============ Pickup time ============ */
+.pickup-wrap{ margin-top:18px; }
+.pickup-title{ font:600 14px system-ui; color:var(--ink); margin-bottom:10px; }
+.pickup-grid{ display:grid; gap:10px; grid-template-columns:repeat(4, minmax(0,1fr)); }
+@media (max-width:1024px){ .pickup-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (max-width:640px){  .pickup-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.pickup-chip{
+  display:flex; align-items:center; justify-content:center;
+  padding:10px 12px; border:1.5px solid #E0DEDB; border-radius:9999px;
+  background:#FFF; cursor:pointer; user-select:none;
+  font:500 13px system-ui; color:#49423D;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.pickup-chip:hover{ border-color:var(--border-weak); box-shadow:0 4px 10px rgba(0,0,0,.06); }
+.pickup-chip:has(input:checked){ border-color:var(--ink); background:rgba(55,50,47,.04); color:var(--ink); }
+.pickup-chip input{ position:absolute; opacity:0; pointer-events:none; }
+
+/* Hint text */
+.pickup-hint{ margin-top:8px; color:#605A57; font:400 12px system-ui; }
