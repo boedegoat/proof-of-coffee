@@ -32,6 +32,7 @@ Route::get("/order", function () {
         "description",
         "price_cents",
         "image_url",
+        "type"
     )
         ->orderBy("id")
         ->get()
@@ -42,6 +43,7 @@ Route::get("/order", function () {
                 "description" => $p->description,
                 "price" => (int) $p->price_cents,
                 "image" => $p->image_url,
+                "type" => $p->type,
             ];
         });
     return view("pages.order", compact("products"));
