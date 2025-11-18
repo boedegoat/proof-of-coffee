@@ -302,7 +302,7 @@
                 <p class="text-sm text-[#605A57] mb-6">Gunakan aplikasi e-wallet kamu untuk scan & bayar</p>
 
                 <div class="qr-box mb-6">
-                    <img src="{{ asset('images/qris.png') }}" alt="QRIS Code"
+                    <img src="{{ asset('images/qris.jpeg') }}" alt="QRIS Code"
                         class="max-w-sm mx-auto max-h-full w-full rounded-xl object-contain" loading="lazy">
                 </div>
 
