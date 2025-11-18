@@ -12,6 +12,7 @@ use App\Support\PoCTokenFormatter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 Route::get("/", function () {
     return view("pages.home");
@@ -21,6 +22,11 @@ Route::get("/terms-and-conditions", function () {
     return view("pages.terms");
 });
 Route::get("/blockchain", BlockchainPageController::class)->name("blockchain");
+
+Route::get("/storage/{path}", function ($path) {
+    abort_if(! Storage::disk('public')->exists($path), 404);
+    return response()->file(Storage::disk('public')->path($path));
+})->where('path', '.*')->name('storage.public');
 
 // AUTH
 Route::get("/login", function () {
