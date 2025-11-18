@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\OrderController as WebOrderController;
 use App\Services\BlockchainClient;
 use App\Support\PoCTokenFormatter;
 use Illuminate\Http\Request;
@@ -68,6 +69,12 @@ Route::get("/order", function () {
 
     return view("pages.order", compact("products", "pocTokenBalance", "pocBalanceDisplay"));
 })->middleware("auth")->name("order");
+
+Route::middleware("auth")->group(function () {
+    Route::post("/orders", [WebOrderController::class, "store"])->name("orders.store");
+    Route::get("/order-history", [WebOrderController::class, "history"])->name("orders.history");
+    Route::get("/orders/{order}", [WebOrderController::class, "show"])->name("orders.show");
+});
 
 
 Route::get("/queue", function () {

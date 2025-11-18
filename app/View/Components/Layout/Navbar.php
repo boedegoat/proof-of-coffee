@@ -52,7 +52,7 @@ class Navbar extends Component
                 ],
                 [
                     "label" => "Order History",
-                    "href" => route("order"),
+                    "href" => route("orders.history"),
                     "icon" => "orders",
                 ],
             ];

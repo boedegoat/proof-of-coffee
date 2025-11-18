@@ -333,6 +333,17 @@
                     </div>
                 </div>
 
+                <div
+                    class="mt-4 flex items-start gap-3 rounded-xl border border-[#F4B397] bg-[#FEF4F0] px-4 py-3 text-sm text-[#B5471B]">
+                    <svg class="w-4 h-4 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 8v5" />
+                        <path d="M12 16h.01" />
+                    </svg>
+                    <span>Please upload your payment proof before tapping “I have Made the Payment”.</span>
+                </div>
+
                 <button id="completePaymentBtn"
                     class="rounded-full bg-[#37322F] text-[#FBFAF9] hover:opacity-90 w-full py-3 mb-2 mt-4">I have Made
                     the
@@ -448,6 +459,15 @@
                         blockchain explorer</a>
                 </div>
 
+                <div class="mb-4">
+                    <label for="cryptoTxHash" class="block text-sm text-[#37322F] font-semibold mb-1">Transaction hash
+                        (optional but recommended)</label>
+                    <input id="cryptoTxHash" type="text" placeholder="0x..."
+                        class="w-full rounded-xl border border-[#E0DEDB] px-4 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F]">
+                    <p class="text-xs text-[#6C625B] mt-1">Paste the Arbiscan transaction hash once your transfer is
+                        broadcast.</p>
+                </div>
+
                 <div id="cryptoBanner" class="banner banner-info" hidden></div>
 
                 <div class="mt-4 mb-6 text-sm bg-yellow-100 text-yellow-800 p-2 rounded-lg border border-yellow-300">
@@ -514,6 +534,17 @@
                                 class="mx-auto max-h-[360px] rounded-lg hidden">
                         </label>
                     </div>
+                </div>
+
+                <div
+                    class="mt-4 flex items-start gap-3 rounded-xl border border-[#F4B397] bg-[#FEF4F0] px-4 py-3 text-sm text-[#B5471B]">
+                    <svg class="w-4 h-4 mt-0.5 flex-shrink-0" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 8v5" />
+                        <path d="M12 16h.01" />
+                    </svg>
+                    <span>Upload your payment proof or tx screenshot before confirming this payment.</span>
                 </div>
 
                 <div class="payment-actions mt-4">

@@ -2,7 +2,13 @@
     "use strict";
 
     const LS_KEY = "cart";
+    const ORDERS_ENDPOINT = "/orders";
+    const csrfToken =
+        document
+            .querySelector('meta[name="csrf-token"]')
+            ?.getAttribute("content") || "";
     let cart = [];
+    let isSubmittingOrder = false;
 
     // EL
     const toggleWrap = document.getElementById("toggleWrap");
@@ -101,7 +107,6 @@
     // Crypto
     const cryptoSection = document.getElementById("cryptoSection");
     const cryptoBackBtn = document.getElementById("cryptoBackBtn");
-    const cryptoConfirmBtn = document.getElementById("cryptoConfirmBtn");
     const cryptoUploadWrap = document.getElementById("cryptoUploadWrap");
     const cryptoProofInput = document.getElementById("cryptoProofInput");
     const cryptoProofEmpty = document.getElementById("cryptoProofEmpty");
@@ -111,10 +116,10 @@
     const cryptoCompleteBtn = cryptoSection
         ? cryptoSection.querySelector("#completePaymentBtn")
         : null;
+    const cryptoTxHashInput = document.getElementById("cryptoTxHash");
     const copyAddressBtn = document.getElementById("copyAddressBtn");
     const addressDisplay = document.getElementById("addressDisplay");
     const cryptoAddressInput = document.getElementById("cryptoAddressInput");
-    const cryptoBanner = document.getElementById("cryptoBanner");
     const cryptoNetworkEl = document.getElementById("cryptoNetwork");
     const cryptoAmountEl = document.getElementById("cryptoAmount");
     const cryptoUsdEl = document.getElementById("cryptoUsd");
@@ -189,6 +194,126 @@
             totalDue: cashPortion,
         };
     };
+
+    const buildCartPayload = () =>
+        cart.map((item) => ({
+            id: item.id,
+            quantity: item.quantity,
+        }));
+
+    function setSubmitLoading(method, isLoading) {
+        const target = method === "QRIS" ? qrisCompleteBtn : cryptoCompleteBtn;
+        if (!target) return;
+        if (!target.dataset.originalText) {
+            target.dataset.originalText = target.textContent || "Submit";
+        }
+        target.disabled = isLoading;
+        target.textContent = isLoading
+            ? "Submitting..."
+            : target.dataset.originalText;
+    }
+
+    async function submitOrderFlow(method) {
+        if (isSubmittingOrder) return;
+        if (cart.length === 0) {
+            toast("Your cart is empty");
+            return;
+        }
+
+        const pickupType = method === "QRIS" ? "qris" : "crypto";
+        if (
+            typeof requirePickupOrToast === "function" &&
+            !requirePickupOrToast(pickupType)
+        ) {
+            return;
+        }
+
+        const pickupSelection =
+            pickupType === "qris" ? selectedPickupQris : selectedPickupCrypto;
+        if (
+            !pickupSelection ||
+            !pickupSelection.date ||
+            !pickupSelection.time
+        ) {
+            toast("Pickup selection is incomplete");
+            return;
+        }
+
+        const proofInput =
+            method === "QRIS" ? qrisProofInput : cryptoProofInput;
+        if (!proofInput || !proofInput.files || proofInput.files.length === 0) {
+            toast("Upload your payment proof before submitting");
+            proofInput?.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+            });
+            proofInput?.focus();
+            return;
+        }
+
+        const formData = new FormData();
+        if (csrfToken) formData.append("_token", csrfToken);
+        formData.append("payment_method", method);
+        formData.append("items", JSON.stringify(buildCartPayload()));
+        formData.append("pickup", JSON.stringify(pickupSelection));
+        formData.append("poc_tokens_to_use", String(pocState.toUse || 0));
+        formData.append("payment_proof", proofInput.files[0]);
+
+        if (method === "crypto") {
+            formData.append("crypto_asset", getSelectedCrypto());
+            formData.append(
+                "network",
+                cryptoNetworkEl?.textContent?.trim() || "Arbitrum One"
+            );
+            const txHash = cryptoTxHashInput?.value?.trim();
+            if (txHash) {
+                formData.append("transaction_hash", txHash);
+            }
+        }
+
+        isSubmittingOrder = true;
+        setSubmitLoading(method, true);
+
+        try {
+            const response = await fetch(ORDERS_ENDPOINT, {
+                method: "POST",
+                headers: {
+                    "X-CSRF-TOKEN": csrfToken || "",
+                    Accept: "application/json",
+                },
+                credentials: "same-origin",
+                body: formData,
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const errorMessage =
+                    (data?.errors && Object.values(data.errors)?.[0]?.[0]) ||
+                    data?.message ||
+                    "Unable to place order";
+                throw new Error(errorMessage);
+            }
+            cart = [];
+            save();
+            const redirectUrl = data?.redirect_url;
+            if (redirectUrl) {
+                window.location.href = redirectUrl;
+            } else {
+                window.location.reload();
+            }
+        } catch (error) {
+            const message =
+                error?.message ||
+                "Failed to submit your order. Please try again.";
+            if (typeof notyf !== "undefined") {
+                notyf.error(message);
+            } else {
+                toast(message);
+            }
+        } finally {
+            isSubmittingOrder = false;
+            setSubmitLoading(method, false);
+        }
+    }
 
     const getCartTotal = () => computeTotals().totalDue;
 
@@ -489,25 +614,8 @@
         goToPayment();
     });
     qrisCompleteBtn?.addEventListener("click", (ev) => {
-        // Require pickup selection before proceeding
-        if (
-            typeof requirePickupOrToast === "function" &&
-            !requirePickupOrToast("qris")
-        ) {
-            ev.preventDefault();
-            ev.stopImmediatePropagation();
-            return;
-        }
-        // Guide user to upload proof
-        if (qrisUploadWrap) {
-            qrisUploadWrap.hidden = false;
-            qrisUploadWrap.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-            });
-        } else {
-            toast("Please upload payment proof.");
-        }
+        ev.preventDefault();
+        submitOrderFlow("QRIS");
     });
     qrisProofInput?.addEventListener("change", () => {
         const file = qrisProofInput.files && qrisProofInput.files[0];
@@ -527,25 +635,6 @@
     cryptoBackBtn?.addEventListener("click", () => {
         goToPayment();
     });
-    cryptoConfirmBtn?.addEventListener("click", (ev) => {
-        // Require pickup selection before showing upload
-        if (
-            typeof requirePickupOrToast === "function" &&
-            !requirePickupOrToast("crypto")
-        ) {
-            ev.preventDefault();
-            ev.stopImmediatePropagation();
-            return;
-        }
-        if (cryptoUploadWrap) {
-            cryptoUploadWrap.hidden = false;
-            cryptoUploadWrap.scrollIntoView({
-                behavior: "smooth",
-                block: "start",
-            });
-        }
-        toast("Please upload crypto transfer proof.");
-    });
     cryptoProofInput?.addEventListener("change", () => {
         const file = cryptoProofInput.files && cryptoProofInput.files[0];
         if (!file) return;
@@ -559,13 +648,9 @@
     cryptoUploadBtn?.addEventListener("click", () => {
         toast("Crypto proof submitted.");
     });
-    cryptoCompleteBtn?.addEventListener("click", () => {
-        if (cryptoBanner) {
-            cryptoBanner.hidden = false;
-            cryptoBanner.textContent =
-                "On-chain completion is not yet implemented in this demo.";
-        }
-        toast("On-chain completion is a placeholder.");
+    cryptoCompleteBtn?.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        submitOrderFlow("crypto");
     });
     async function doCopyAddress() {
         const full =
@@ -856,9 +941,7 @@
         customTimeInput.className = customTimeBaseClass;
         customTimeInput.addEventListener("input", () => {
             state.customTime = customTimeInput.value;
-            if (state.customTime) {
-                state.time = "";
-            }
+            state.time = state.customTime ? "Custom" : "Now";
             updateTimeUI();
             emit();
         });
@@ -949,15 +1032,41 @@
                 state.scheduleId === "custom"
                     ? state.customDate
                     : schedule?.date ?? fallbackDate;
-            const timeValue = state.customTime || state.time;
+            if (state.time === "Custom" && !state.customTime) {
+                return null;
+            }
+
+            let timeValue = state.customTime || "";
+            if (!timeValue) {
+                if (state.time === "Now") {
+                    const now = new Date();
+                    const hh = String(now.getHours()).padStart(2, "0");
+                    const mm = String(now.getMinutes()).padStart(2, "0");
+                    timeValue = `${hh}:${mm}`;
+                } else {
+                    timeValue = state.time || "";
+                }
+            }
+
             if (!dateValue || !timeValue) {
                 return null;
             }
+
+            const isNow = state.time === "Now" && !state.customTime;
+            const mode = isNow ? "now" : "scheduled";
+            const displayLabelPart =
+                schedule?.label || new Date(dateValue).toDateString();
+            const displayLabel = isNow
+                ? `${displayLabelPart} · Ready now`
+                : `${displayLabelPart} · ${timeValue}`;
+
             return {
                 date: dateValue,
                 time: timeValue,
                 iso: `${dateValue}T${timeValue}`,
-                label: `${dateValue} ${timeValue}`,
+                label: displayLabel,
+                schedule_id: schedule?.id ?? null,
+                mode,
             };
         }
 
