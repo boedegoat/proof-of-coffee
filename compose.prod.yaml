@@ -28,7 +28,6 @@ services:
 
   php-fpm:
     # For the php-fpm service, we will create a custom image to install the necessary PHP extensions and setup proper permissions.
-    command: ["php-fpm"]
     build:
       context: .
       dockerfile: ./docker/common/php-fpm/Dockerfile
@@ -42,7 +41,7 @@ services:
     networks:
       - laravel-production
     healthcheck:
-      test: ["CMD-SHELL", "php-fpm-healthcheck || exit 1"]
+      test: ["CMD-SHELL", "php-fpm -t || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
