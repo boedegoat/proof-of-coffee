@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
-use Illuminate\Support\Facades\Route;
+use App\Services\BlockchainClient;
+use App\Support\PoCTokenFormatter;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 Route::get("/", function () {
     return view("pages.home");
@@ -46,7 +49,24 @@ Route::get("/order", function () {
                 "type" => $p->type,
             ];
         });
-    return view("pages.order", compact("products"));
+
+    $pocTokenBalance = 0;
+    $pocBalanceDisplay = "0.00";
+
+    $user = Auth::user();
+    if ($user && $user->wallet_address) {
+        try {
+            $rawBalance = app(BlockchainClient::class)->pocTokenBalanceOf(
+                $user->wallet_address,
+            );
+            $pocTokenBalance = PoCTokenFormatter::toWholeTokens($rawBalance);
+            $pocBalanceDisplay = PoCTokenFormatter::format($rawBalance);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
+    }
+
+    return view("pages.order", compact("products", "pocTokenBalance", "pocBalanceDisplay"));
 })->middleware("auth")->name("order");
 
 

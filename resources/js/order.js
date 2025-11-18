@@ -1,624 +1,1016 @@
-import './bootstrap';
-
 (function () {
-  'use strict';
+    "use strict";
 
-  /* ============================
-     Cart state & elements
-  ============================= */
-  const LS_KEY = 'cart';
-  const LS_SUCCESS_KEY = 'poc_payment_success';
-  let cart = [];
+    const LS_KEY = "cart";
+    let cart = [];
 
-  // EL
-  const toggleWrap   = document.getElementById('toggleWrap');
-  const btnProducts  = document.getElementById('btnProducts');
-  const btnCart      = document.getElementById('btnCart');
-  const cartBadge    = document.getElementById('cartBadge');
+    // EL
+    const toggleWrap = document.getElementById("toggleWrap");
+    const btnProducts = document.getElementById("btnProducts");
+    const btnCart = document.getElementById("btnCart");
+    const cartBadge = document.getElementById("cartBadge");
+    const viewToggleSection = document.getElementById("viewToggleSection");
+    const heroSection = document.getElementById("heroSection");
+    const toggleThumb = document.getElementById("toggleThumb");
 
-  const productsSection = document.getElementById('productsSection');
-  const cartSection     = document.getElementById('cartSection');
-  const cartEmpty       = document.getElementById('cartEmpty');
-  const cartFilled      = document.getElementById('cartFilled');
-  const cartItemsEl     = document.getElementById('cartItems');
+    const productsSection = document.getElementById("productsSection");
+    const cartSection = document.getElementById("cartSection");
+    const cartEmpty = document.getElementById("cartEmpty");
+    const cartFilled = document.getElementById("cartFilled");
+    const cartItemsEl = document.getElementById("cartItems");
 
-  const subtotalEl  = document.getElementById('subtotalAmount');
-  const totalEl     = document.getElementById('totalAmount');
+    const subtotalEl = document.getElementById("subtotalAmount");
+    const totalEl = document.getElementById("totalAmount");
+    const discountRow = document.getElementById("discountRow");
+    const discountAmountEl = document.getElementById("discountAmount");
+    const pocMetaEl = document.getElementById("pocMeta");
+    const pocRedeemSection = document.getElementById("pocRedeemSection");
+    const pocBalanceLabel = document.getElementById("pocBalanceLabel");
+    const pocRedeemInput = document.getElementById("pocRedeemInput");
+    const pocRedeemMax = document.getElementById("pocRedeemMax");
+    const pocRedeemSummaryValue = document.getElementById(
+        "pocRedeemSummaryValue"
+    );
+    const pocDiscountRow = document.getElementById("pocDiscountRow");
+    const pocDiscountValue = document.getElementById("pocDiscountValue");
+    const pocEarnValue = document.getElementById("pocEarnValue");
+    const pocEarnBase = document.getElementById("pocEarnBase");
 
-  const browseBtn   = document.getElementById('browseBtn');
-  const checkoutBtn = document.getElementById('checkoutBtn');
-  const clearBtn    = document.getElementById('clearBtn');
-  const toastEl     = document.getElementById('toast');
-
-  // success banner
-  const orderSuccessSection = document.getElementById('orderSuccessSection');
-  const orderSuccessText    = document.getElementById('orderSuccessText');
-
-  /* ============================
-     Utils
-  ============================= */
-  const fmt  = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
-  const save = ()   => localStorage.setItem(LS_KEY, JSON.stringify(cart));
-  const load = ()   => { try { cart = JSON.parse(localStorage.getItem(LS_KEY) || '[]') || []; } catch { cart = []; } };
-  const toast = (msg) => { toastEl.textContent = msg; toastEl.hidden = false; setTimeout(() => { toastEl.hidden = true; }, 2200); };
-
-  function subTotal() {
-    return cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-  }
-
-  function show(el){ if(el){ el.hidden = false; el.style.display = ''; } }
-  function hide(el){ if(el){ el.hidden = true; el.style.display = 'none'; } }
-
-  function showSuccessBanner(text='Pembayaran berhasil — pesanan sedang diproses.'){
-    if(orderSuccessText) orderSuccessText.textContent = text;
-    if(orderSuccessSection){
-      show(orderSuccessSection);
-      setTimeout(()=> hide(orderSuccessSection), 4500);
-    }
-  }
-  function markSuccessForReload(){
-    try{ localStorage.setItem(LS_SUCCESS_KEY, '1'); } catch {}
-  }
-  function maybeShowSuccessOnLoad(){
-    const val = localStorage.getItem(LS_SUCCESS_KEY);
-    if(val === '1'){
-      showSuccessBanner();
-      localStorage.removeItem(LS_SUCCESS_KEY);
-    }
-  }
-
-  /* ============================
-     Renderers
-  ============================= */
-  function renderBadge(){
-    const count = cart.reduce((s,i)=>s+i.quantity,0);
-    if(count>0){ cartBadge.style.display='inline-block'; cartBadge.textContent = String(count); }
-    else { cartBadge.style.display='none'; cartBadge.textContent = '0'; }
-  }
-
-  function renderSummary(){
-    const subtotal = subTotal();
-    subtotalEl.textContent = fmt(subtotal);
-    totalEl.textContent    = fmt(subtotal);
-  }
-
-  function renderCartList(){
-    if(cart.length === 0){ cartEmpty.hidden=false; cartFilled.hidden=true; return; }
-    cartEmpty.hidden=true; cartFilled.hidden=false;
-    cartItemsEl.innerHTML = '';
-    cart.forEach((item, index)=>{
-      const row = document.createElement('div');
-      row.className = 'cart-row';
-      row.innerHTML = `
-        <div class="cart-thumb">
-          <img src="${item.image || 'https://placehold.co/96x96/f5f5f5/999999?text=Product'}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;">
-        </div>
-        <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-          <div>
-            <h4 style="margin:0 0 4px;font:700 18px serif;color:rgba(55,50,47,.90);">${item.name}</h4>
-            <p class="text-muted" style="margin:0;font:400 14px system-ui;">Rp ${fmt(item.price)}</p>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <button data-role="dec" data-index="${index}" class="btn btn-outline qty-btn">-</button>
-              <span style="width:32px;text-align:center;font:600 14px system-ui;color:#37322F;">${item.quantity}</span>
-              <button data-role="inc" data-index="${index}" class="btn btn-outline qty-btn">+</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:12px;">
-              <p style="margin:0;font:700 18px serif;color:#37322F;">Rp ${fmt(item.price * item.quantity)}</p>
-              <button data-role="remove" data-index="${index}" style="color:#DC2626;">✕</button>
-            </div>
-          </div>
-        </div>
-      `;
-      cartItemsEl.appendChild(row);
-    });
-  }
-
-  function renderAll(){ renderBadge(); renderSummary(); renderCartList(); }
-
-  /* ============================
-     View switch (Products / Cart)
-  ============================= */
-  function switchView(mode){
-    const isProducts = mode === 'products';
-    productsSection.hidden = !isProducts;
-    cartSection.hidden     =  isProducts;
-    toggleWrap.classList.toggle('mode-products', isProducts);
-    toggleWrap.classList.toggle('mode-cart', !isProducts);
-    btnProducts.classList.toggle('is-active', isProducts);
-    btnCart.classList.toggle('is-active', !isProducts);
-  }
-
-  // Events
-  btnProducts.addEventListener('click', () => switchView('products'));
-  btnCart.addEventListener('click',     () => switchView('cart'));
-  browseBtn?.addEventListener('click',  () => switchView('products'));
-
-  document.addEventListener('click', (e)=>{
-    const btn = e.target.closest('[data-role="add-to-cart"]');
-    if(!btn) return;
-    const id    = parseInt(btn.getAttribute('data-id'),10);
-    const name  = btn.getAttribute('data-name') || 'Product';
-    const price = parseInt(btn.getAttribute('data-price'),10) || 0;
-    const img   = btn.getAttribute('data-img') || '';
-    const existing = cart.find(i=> i.id === id);
-    if(existing) existing.quantity += 1;
-    else cart.push({id,name,price,image:img,quantity:1});
-    save(); renderAll(); toast(`${name} added to cart!`);
-  });
-
-  cartItemsEl.addEventListener('click', (e)=>{
-    const decBtn = e.target.closest('[data-role="dec"]');
-    const incBtn = e.target.closest('[data-role="inc"]');
-    const rmBtn  = e.target.closest('[data-role="remove"]');
-    if(decBtn){
-      const idx = parseInt(decBtn.getAttribute('data-index'),10);
-      cart[idx].quantity -= 1;
-      if(cart[idx].quantity <= 0) cart.splice(idx,1);
-      save(); renderAll();
-    }else if(incBtn){
-      const idx = parseInt(incBtn.getAttribute('data-index'),10);
-      cart[idx].quantity += 1;
-      save(); renderAll();
-    }else if(rmBtn){
-      const idx = parseInt(rmBtn.getAttribute('data-index'),10);
-      const name = cart[idx]?.name || 'Item';
-      cart.splice(idx,1);
-      save(); renderAll(); toast(`${name} removed from cart`);
-    }
-  });
-
-  clearBtn.addEventListener('click', ()=>{
-    if(confirm('Clear your cart?')){ cart = []; save(); renderAll(); toast('Cart cleared'); }
-  });
-
-  /* ============================
-     Payment panels (selector / qris / crypto)
-  ============================= */
-  const paymentSection  = document.getElementById('paymentSection');
-  const qrisSection     = document.getElementById('qrisSection');
-  const cryptoSection   = document.getElementById('cryptoSection');
-
-  const paymentBackBtn  = document.getElementById('paymentBackBtn');
-  const qrisBackBtn     = document.getElementById('qrisBackBtn');
-  const cryptoBackBtn   = document.getElementById('cryptoBackBtn');
-
-  const paymentOptionQris   = document.getElementById('paymentOptionQris');
-  const paymentOptionCrypto = document.getElementById('paymentOptionCrypto');
-  const paymentContinueBtn  = document.getElementById('paymentContinueBtn');
-
-  const idrTotalPayEl     = document.getElementById('idrTotalPay');
-  const idrTotalQrisEl    = document.getElementById('idrTotalQris');
-  const idrTotalCryptoEl  = document.getElementById('idrTotalCrypto');
-
-  const cryptoAddressInput = document.getElementById('cryptoAddressInput');
-  const copyAddressBtn     = document.getElementById('copyAddressBtn');
-  const cryptoNetworkEl    = document.getElementById('cryptoNetwork');
-  const cryptoAmountEl     = document.getElementById('cryptoAmount');
-  const cryptoUsdEl        = document.getElementById('cryptoUsd');
-
-  let selectedPayment = 'qris';
-
-  const USD_PER_IDR = 1 / 16000;    // placeholder
-  const ETH_PER_IDR = 1 / 75000000; // placeholder
-
-  function switchPanel(panel){
-    [productsSection, cartSection, paymentSection, qrisSection, cryptoSection].forEach(hide);
-    if(panel === 'products') show(productsSection);
-    if(panel === 'cart')     show(cartSection);
-    if(panel === 'payment')  show(paymentSection);
-    if(panel === 'qris')     show(qrisSection);
-    if(panel === 'crypto')   show(cryptoSection);
-  }
-
-  function refreshPaymentFigures(){
-    const sub = subTotal();
-    if (idrTotalPayEl)     idrTotalPayEl.textContent     = fmt(sub);
-    if (idrTotalQrisEl)    idrTotalQrisEl.textContent    = fmt(sub);
-    if (idrTotalCryptoEl)  idrTotalCryptoEl.textContent  = fmt(sub);
-
-    const estEth = +(sub * ETH_PER_IDR).toFixed(6);
-    const estUsd = Math.round(sub * USD_PER_IDR);
-    if (cryptoAmountEl) cryptoAmountEl.textContent = isFinite(estEth) ? `${estEth} ETH` : '—';
-    if (cryptoUsdEl)    cryptoUsdEl.textContent    = isFinite(estUsd) ? `~$${new Intl.NumberFormat('en-US').format(estUsd)}` : '—';
-  }
-
-  function openPayment(){
-    refreshPaymentFigures();
-    selectedPayment = (paymentOptionQris && paymentOptionQris.checked) ? 'qris' : 'crypto';
-    switchPanel('payment');
-  }
-
-  checkoutBtn.addEventListener('click', () => {
-    if (cart.length === 0) return;
-    openPayment();
-  });
-
-  [paymentOptionQris, paymentOptionCrypto].forEach((el) => {
-    if (!el) return;
-    el.addEventListener('change', () => {
-      selectedPayment = (paymentOptionQris && paymentOptionQris.checked) ? 'qris' : 'crypto';
-    });
-  });
-
-  if (paymentContinueBtn){
-    paymentContinueBtn.addEventListener('click', () => {
-      refreshPaymentFigures();
-      if (selectedPayment === 'qris') switchPanel('qris');
-      else                            switchPanel('crypto');
-    });
-  }
-
-  if (paymentBackBtn) paymentBackBtn.addEventListener('click', () => switchPanel('cart'));
-  if (qrisBackBtn)    qrisBackBtn.addEventListener('click',   () => switchPanel('payment'));
-  if (cryptoBackBtn)  cryptoBackBtn.addEventListener('click', () => switchPanel('payment'));
-
-  if (cryptoAddressInput){
-    cryptoAddressInput.readOnly = true;
-    cryptoAddressInput.addEventListener('keydown', (e) => e.preventDefault());
-    cryptoAddressInput.addEventListener('paste',   (e) => e.preventDefault());
-  }
-  if (copyAddressBtn && cryptoAddressInput){
-    copyAddressBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(cryptoAddressInput.value);
-        toast('Wallet address copied');
-      } catch {
-        cryptoAddressInput.select();
-        document.execCommand('copy');
-        toast('Wallet address copied');
-      }
-    });
-  }
-
-  /* ============================
-     Upload helpers (shared)
-  ============================= */
-  function getCsrf() {
-    const t = document.querySelector('meta[name="csrf-token"]');
-    return t ? t.getAttribute('content') : '';
-  }
-  async function uploadProof(method, file, extra = {}) {
-    const fd = new FormData();
-    fd.append('method', method);
-    fd.append('amount_idr', String(subTotal()));
-    fd.append('proof', file);
-    if (extra.address)       fd.append('address', extra.address);
-    if (extra.network)       fd.append('network', extra.network);
-    if (extra.amount_crypto) fd.append('amount_crypto', extra.amount_crypto);
-    if (extra.pickup_time)   fd.append('pickup_time', extra.pickup_time);
-
-    const res  = await fetch('/payment-proof', {
-      method: 'POST',
-      headers: { 'X-CSRF-TOKEN': getCsrf() },
-      body: fd
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || !json || !json.ok) {
-      throw new Error(json?.message || 'Upload failed');
-    }
-    return json;
-  }
-  function previewSelected(inputEl, imgEl, emptyEl){
-    const f = inputEl?.files?.[0];
-    if (!f) { if(imgEl) imgEl.classList.add('hidden'); if(emptyEl) emptyEl.style.display=''; return; }
-    const reader = new FileReader();
-    reader.onload = () => { if(imgEl){ imgEl.src = reader.result; imgEl.classList.remove('hidden'); } if(emptyEl) emptyEl.style.display='none'; };
-    reader.readAsDataURL(f);
-  }
-
-  /* ============================
-     QRIS — upload proof
-  ============================= */
-  const qrisUploadWrap    = document.getElementById('qrisUploadWrap');
-  const qrisProofInput    = document.getElementById('qrisProofInput');
-  const qrisProofPreview  = document.getElementById('qrisProofPreview');
-  const qrisProofEmpty    = document.getElementById('qrisProofEmpty');
-  const qrisUploadBtn     = document.getElementById('qrisUploadBtn');
-  const qrisConfirmBtn    = document.getElementById('qrisConfirmBtn') || document.querySelector('#qrisSection #completePaymentBtn');
-
-  if (qrisConfirmBtn) {
-    qrisConfirmBtn.addEventListener('click', (ev) => {
-      // Validasi pickup bila tersedia
-      if(typeof requirePickupOrToast === 'function' && !requirePickupOrToast('qris')){
-        ev.preventDefault(); ev.stopImmediatePropagation(); return;
-      }
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      if (qrisUploadWrap) { qrisUploadWrap.hidden = false; qrisUploadWrap.scrollIntoView({behavior:'smooth', block:'start'}); }
-    }, true);
-  }
-  if (qrisProofInput) qrisProofInput.addEventListener('change', () => previewSelected(qrisProofInput, qrisProofPreview, qrisProofEmpty));
-  if (qrisUploadBtn) {
-    qrisUploadBtn.addEventListener('click', async () => {
-      const f = qrisProofInput?.files?.[0];
-      if (!f) return toast('Pilih gambar bukti pembayaran');
-      qrisUploadBtn.disabled = true; qrisUploadBtn.textContent = 'Uploading...';
-      try {
-        await uploadProof('qris', f, { pickup_time: typeof selectedPickupQris !== 'undefined' ? selectedPickupQris : null });
-        toast('Payment proof uploaded');
-        cart = []; save(); renderAll();
-        // kembali ke Products + banner sukses
-        markSuccessForReload();
-        switchPanel('products'); switchView('products');
-        showSuccessBanner();
-      } catch (e) {
-        toast(e.message || 'Upload failed');
-      } finally {
-        qrisUploadBtn.disabled = false; qrisUploadBtn.textContent = 'Submit Payment Proof';
-      }
-    });
-  }
-
-  /* ============================
-     Pickup Time Selector (QRIS & Crypto)
-  ============================= */
-  const pickupQrisContainer   = document.getElementById('pickupQris');
-  const pickupCryptoContainer = document.getElementById('pickupCrypto');
-
-  let selectedPickupQris = null;
-  let selectedPickupCrypto = null;
-
-  function makePickupSlots(){
-    const slots = ['now'];
-    for (let h = 9; h <= 17; h++){
-      const hh = String(h).padStart(2,'0');
-      slots.push(`${hh}:00`);
-    }
-    return slots;
-  }
-  function renderPickup(containerEl, groupName, onChange){
-    if(!containerEl) return;
-    const slots = makePickupSlots();
-    containerEl.innerHTML = '';
-
-    const wrap = document.createElement('div');
-    wrap.className = 'pickup-wrap';
-
-    const title = document.createElement('div');
-    title.className = 'pickup-title';
-    title.textContent = 'Pilih waktu pickup';
-    wrap.appendChild(title);
-
-    const grid = document.createElement('div');
-    grid.className = 'pickup-grid';
-
-    slots.forEach((s) => {
-      const label = document.createElement('label');
-      label.className = 'pickup-chip';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = groupName;
-      input.value = s;
-      input.addEventListener('change', () => onChange(s));
-      label.appendChild(input);
-
-      const text = document.createElement('span');
-      text.textContent = (s === 'now' ? 'Now' : s);
-      label.appendChild(text);
-
-      grid.appendChild(label);
-    });
-
-    wrap.appendChild(grid);
-
-    const hint = document.createElement('div');
-    hint.className = 'pickup-hint';
-    hint.textContent = 'Silakan pilih salah satu waktu di atas sebelum melanjutkan.';
-    wrap.appendChild(hint);
-
-    containerEl.appendChild(wrap);
-  }
-  function ensurePickupRenderedFor(panel){
-    if(panel === 'qris'   && pickupQrisContainer   && !pickupQrisContainer.dataset.rendered){
-      renderPickup(pickupQrisContainer, 'pickup_qris', (val)=>{ selectedPickupQris = val; });
-      pickupQrisContainer.dataset.rendered = '1';
-    }
-    if(panel === 'crypto' && pickupCryptoContainer && !pickupCryptoContainer.dataset.rendered){
-      renderPickup(pickupCryptoContainer, 'pickup_crypto', (val)=>{ selectedPickupCrypto = val; });
-      pickupCryptoContainer.dataset.rendered = '1';
-    }
-  }
-  function requirePickupOrToast(type){
-    const val = (type === 'qris') ? selectedPickupQris : selectedPickupCrypto;
-    if(!val){
-      toast('Pilih waktu pickup dulu');
-      return false;
-    }
-    return true;
-  }
-
-  // wrap switchPanel to also prep crypto UI & pickup
-  const _switchPanelOrig = switchPanel;
-  switchPanel = function(panel){
-    _switchPanelOrig(panel);
-    ensurePickupRenderedFor(panel);
-    if (panel === 'crypto') ensureCryptoPanelReady();
-  };
-
-  /* ============================
-     Crypto Payment Flow (offchain estimate + onchain template)
-  ============================= */
-  const assetOptionEth     = document.getElementById('assetOptionEth');
-  const assetOptionToken   = document.getElementById('assetOptionToken');
-  const tokenSymbolSelect  = document.getElementById('tokenSymbolSelect');
-  const rateRefreshBtn     = document.getElementById('rateRefreshBtn');
-  const rateEthTag         = document.getElementById('rateEthTag');
-  const rateUsdTag         = document.getElementById('rateUsdTag');
-  const cryptoBanner       = document.getElementById('cryptoBanner');
-  const cryptoPayBtn       = document.querySelector('#cryptoSection #completePaymentBtn');
-  const networkPill        = document.getElementById('networkPill');
-
-  const TOKEN_DECIMALS = { USDT: 6, USDC: 6 };
-  let rates = { IDR_PER_USD: 16000, IDR_PER_ETH: 75000000 };
-
-  function formatUSD(num){
-    return new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}).format(num || 0);
-  }
-  function formatCrypto(num, digits=6){
-    if(!isFinite(num)) return '—';
-    return Number(num).toFixed(digits);
-  }
-
-  async function fetchRates(){
-    const jitter = (v, bp=0.003) => v * (1 + (Math.random()*bp*2 - bp));
-    rates = {
-      IDR_PER_USD: Math.round(jitter(rates.IDR_PER_USD)),
-      IDR_PER_ETH: Math.round(jitter(rates.IDR_PER_ETH))
+    const pocState = {
+        balance: parseInt(pocMetaEl?.dataset.balance ?? "0", 10) || 0,
+        display: pocMetaEl?.dataset.display ?? "0",
+        toUse: 0,
     };
-    updateRateTags();
-  }
-  function updateRateTags(){
-    if(rateEthTag) rateEthTag.textContent = `1 ETH ≈ Rp ${fmt(rates.IDR_PER_ETH)}`;
-    if(rateUsdTag) rateUsdTag.textContent = `1 USD ≈ Rp ${fmt(rates.IDR_PER_USD)}`;
-  }
-  function getCryptoSelection(){
-    const useEth = assetOptionEth ? assetOptionEth.checked : true;
-    const symbol = tokenSymbolSelect ? tokenSymbolSelect.value : 'USDT';
-    return { type: useEth ? 'ETH' : 'TOKEN', symbol };
-  }
-  function computeEstimates(){
-    const totalIdr = subTotal();
-    const sel = getCryptoSelection();
-    const usd = totalIdr / rates.IDR_PER_USD;
 
-    if(sel.type === 'ETH'){
-      const eth = totalIdr / rates.IDR_PER_ETH;
-      return {
-        network: 'Ethereum (ERC-20)',
-        displayAmount: `${formatCrypto(eth)} ETH`,
-        raw: { eth, usd },
-        usdDisplay: `~$${formatUSD(usd)}`
-      };
-    } else {
-      const token = usd; // 1 token ≈ 1 USD
-      return {
-        network: `${sel.symbol} (ERC-20)`,
-        displayAmount: `${formatCrypto(token, 2)} ${sel.symbol}`,
-        raw: { token, usd, symbol: sel.symbol, decimals: TOKEN_DECIMALS[sel.symbol] ?? 6 },
-        usdDisplay: `~$${formatUSD(usd)}`
-      };
+    const browseBtn = document.getElementById("browseBtn");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const toastEl = document.getElementById("toast");
+
+    // Payment sections
+    const paymentSection = document.getElementById("paymentSection");
+    const paymentBackBtn = document.getElementById("paymentBackBtn");
+    const paymentContinueBtn = document.getElementById("paymentContinueBtn");
+    const paymentOptionQris = document.getElementById("paymentOptionQris");
+    const paymentOptionCrypto = document.getElementById("paymentOptionCrypto");
+    const idrTotalPayEl = document.getElementById("idrTotalPay");
+    // Pretty pay-card selection
+    const payCardQris = paymentSection
+        ? paymentSection.querySelector('label[data-pay-card="qris"]')
+        : null;
+    const payCardCrypto = paymentSection
+        ? paymentSection.querySelector('label[data-pay-card="crypto"]')
+        : null;
+
+    function refreshPayCards() {
+        const isQris = !!paymentOptionQris?.checked;
+        const base =
+            "cursor-pointer rounded-xl border p-4 flex items-center gap-3 transition ";
+        if (payCardQris) {
+            payCardQris.className =
+                base +
+                (isQris
+                    ? "border-[#37322F] bg-[#FBFAF9] ring-1 ring-[#37322F]"
+                    : "border-[#E0DEDB] bg-white hover:bg-gray-50");
+        }
+        if (payCardCrypto) {
+            payCardCrypto.className =
+                base +
+                (!isQris
+                    ? "border-[#37322F] bg-[#FBFAF9] ring-1 ring-[#37322F]"
+                    : "border-[#E0DEDB] bg-white hover:bg-gray-50");
+        }
     }
-  }
-  function renderCryptoEstimates(){
-    const est = computeEstimates();
-    if(cryptoAmountEl) cryptoAmountEl.textContent = est.displayAmount;
-    if(cryptoUsdEl)    cryptoUsdEl.textContent    = est.usdDisplay;
-    if(cryptoNetworkEl)cryptoNetworkEl.textContent= est.network;
-    if(networkPill)    networkPill.textContent    = est.network;
-  }
-  function ensureCryptoPanelReady(){
-    updateRateTags();
-    renderCryptoEstimates();
-  }
+    paymentOptionQris?.addEventListener("change", refreshPayCards);
+    paymentOptionCrypto?.addEventListener("change", refreshPayCards);
 
-  if(assetOptionEth)   assetOptionEth.addEventListener('change', renderCryptoEstimates);
-  if(assetOptionToken) assetOptionToken.addEventListener('change', renderCryptoEstimates);
-  if(tokenSymbolSelect)tokenSymbolSelect.addEventListener('change', renderCryptoEstimates);
-  if(rateRefreshBtn)   rateRefreshBtn.addEventListener('click', async ()=>{
-    rateRefreshBtn.classList.add('btn-loading');
-    await fetchRates().catch(()=>{});
-    renderCryptoEstimates();
-    rateRefreshBtn.classList.remove('btn-loading');
-  });
+    // QRIS
+    const qrisSection = document.getElementById("qrisSection");
+    const qrisBackBtn = document.getElementById("qrisBackBtn");
+    const idrTotalQrisEl = document.getElementById("idrTotalQris");
+    const qrisUploadWrap = document.getElementById("qrisUploadWrap");
+    const qrisProofInput = document.getElementById("qrisProofInput");
+    const qrisProofEmpty = document.getElementById("qrisProofEmpty");
+    const qrisProofPreview = document.getElementById("qrisProofPreview");
+    const qrisUploadBtn = document.getElementById("qrisUploadBtn");
+    // Note: duplicate id 'completePaymentBtn' exists; scope within section
+    const qrisCompleteBtn = qrisSection
+        ? qrisSection.querySelector("#completePaymentBtn")
+        : null;
 
-  function showBanner(type, msg){
-    if(!cryptoBanner) return;
-    const cls = {info:'banner-info', success:'banner-success', error:'banner-error'}[type] || 'banner-info';
-    cryptoBanner.className = `banner ${cls}`;
-    cryptoBanner.textContent = msg;
-    cryptoBanner.hidden = false;
-  }
-  function hideBanner(){ if(cryptoBanner){ cryptoBanner.hidden = true; cryptoBanner.textContent=''; } }
+    // Crypto
+    const cryptoSection = document.getElementById("cryptoSection");
+    const cryptoBackBtn = document.getElementById("cryptoBackBtn");
+    const cryptoConfirmBtn = document.getElementById("cryptoConfirmBtn");
+    const cryptoUploadWrap = document.getElementById("cryptoUploadWrap");
+    const cryptoProofInput = document.getElementById("cryptoProofInput");
+    const cryptoProofEmpty = document.getElementById("cryptoProofEmpty");
+    const cryptoProofPreview = document.getElementById("cryptoProofPreview");
+    const cryptoUploadBtn = document.getElementById("cryptoUploadBtn");
+    // duplicate id, scope within crypto section
+    const cryptoCompleteBtn = cryptoSection
+        ? cryptoSection.querySelector("#completePaymentBtn")
+        : null;
+    const copyAddressBtn = document.getElementById("copyAddressBtn");
+    const addressDisplay = document.getElementById("addressDisplay");
+    const cryptoAddressInput = document.getElementById("cryptoAddressInput");
+    const cryptoBanner = document.getElementById("cryptoBanner");
+    const cryptoNetworkEl = document.getElementById("cryptoNetwork");
+    const cryptoAmountEl = document.getElementById("cryptoAmount");
+    const cryptoUsdEl = document.getElementById("cryptoUsd");
+    const cryptoAssetLogo = document.getElementById("cryptoAssetLogo");
+    const networkPill = document.getElementById("networkPill");
+    const rateRefreshBtn = document.getElementById("rateRefreshBtn");
+    const cryptoChoiceEth = document.getElementById("cryptoChoiceEth");
+    const cryptoChoiceUsdt = document.getElementById("cryptoChoiceUsdt");
+    const cryptoChoiceUsdc = document.getElementById("cryptoChoiceUsdc");
 
-  function setBtnLoading(btn, loading){
-    if(!btn) return;
-    if(loading){
-      btn.classList.add('btn-loading');
-      btn.dataset._txt = btn.textContent;
-      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span style="margin-left:8px">Processing…</span>';
-    } else {
-      btn.classList.remove('btn-loading');
-      if(btn.dataset._txt) btn.textContent = btn.dataset._txt;
+    // Utils
+    const fmt = (v) =>
+        new Intl.NumberFormat("id-ID").format(Math.round(v || 0));
+    const save = () => localStorage.setItem(LS_KEY, JSON.stringify(cart));
+    const load = () => {
+        try {
+            cart = JSON.parse(localStorage.getItem(LS_KEY) || "[]") || [];
+        } catch {
+            cart = [];
+        }
+    };
+    const toast = (msg) => {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        setTimeout(() => {
+            if (toastEl) toastEl.hidden = true;
+        }, 2000);
+    };
+
+    const computeSubtotal = () =>
+        cart.reduce((s, i) => s + i.price * i.quantity, 0);
+    const computeCoffeeDonutDiscount = () => {
+        let coffeeQty = 0;
+        let donutQty = 0;
+        for (const item of cart) {
+            const n = (item.type || "").toLowerCase();
+            if (n.includes("coffee")) coffeeQty += item.quantity || 0;
+            if (n.includes("donut")) donutQty += item.quantity || 0;
+        }
+        const pairs = Math.min(coffeeQty, donutQty);
+        const discountPerPair = 2000; // 7000 → 5000
+        return Math.max(0, pairs * discountPerPair);
+    };
+    const computeTokenDiscount = (baseAmount) => {
+        if (pocState.balance <= 0) {
+            pocState.toUse = 0;
+            return 0;
+        }
+        const maxRedeemable = Math.min(pocState.balance, baseAmount);
+        const sanitized = Math.max(
+            0,
+            Math.min(Math.floor(pocState.toUse || 0), maxRedeemable)
+        );
+        pocState.toUse = sanitized;
+        return sanitized;
+    };
+
+    const computeTotals = () => {
+        const subtotal = computeSubtotal();
+        const comboDiscount = computeCoffeeDonutDiscount();
+        const afterCombo = Math.max(0, subtotal - comboDiscount);
+        const tokenDiscount = computeTokenDiscount(afterCombo);
+        const cashPortion = Math.max(0, afterCombo - tokenDiscount);
+        const earnable = Math.floor(cashPortion * 0.1);
+        return {
+            subtotal,
+            comboDiscount,
+            tokenDiscount,
+            cashPortion,
+            earnable,
+            totalDue: cashPortion,
+        };
+    };
+
+    const getCartTotal = () => computeTotals().totalDue;
+
+    function updatePocPanels(totals) {
+        if (pocRedeemSection) {
+            const hide = pocState.balance <= 0;
+            pocRedeemSection.classList.toggle("hidden", hide);
+            pocRedeemSection.hidden = hide;
+            if (!hide) {
+                if (pocBalanceLabel)
+                    pocBalanceLabel.textContent = fmt(pocState.balance);
+                if (pocRedeemInput) {
+                    pocRedeemInput.max = String(pocState.balance);
+                    if (document.activeElement !== pocRedeemInput) {
+                        pocRedeemInput.value = pocState.toUse
+                            ? String(pocState.toUse)
+                            : "";
+                    }
+                }
+                if (pocRedeemSummaryValue)
+                    pocRedeemSummaryValue.textContent = fmt(
+                        totals.tokenDiscount
+                    );
+            }
+        }
+        if (pocDiscountRow) {
+            const showTokenDiscount = totals.tokenDiscount > 0;
+            pocDiscountRow.classList.toggle("hidden", !showTokenDiscount);
+            pocDiscountRow.hidden = !showTokenDiscount;
+            if (pocDiscountValue)
+                pocDiscountValue.textContent = fmt(totals.tokenDiscount);
+        }
+        if (pocEarnValue) pocEarnValue.textContent = fmt(totals.earnable);
+        if (pocEarnBase) pocEarnBase.textContent = fmt(totals.cashPortion);
     }
-  }
 
-  // (Tetap ada: contoh on-chain; tidak dipakai saat upload proof)
-  async function onchainPayETHTemplate(){ await new Promise(r=>setTimeout(r, 900)); return { ok:true, txHash:'0xethdeadbeef...' }; }
-  async function onchainPayTokenTemplate(){ await new Promise(r=>setTimeout(r, 900)); return { ok:true, txHash:'0xtokencafebabe...' }; }
+    function showOnlySection(section) {
+        // Core sections
+        productsSection.hidden = section !== productsSection;
+        cartSection.hidden = section !== cartSection;
+        paymentSection.hidden = section !== paymentSection;
+        qrisSection.hidden = section !== qrisSection;
+        cryptoSection.hidden = section !== cryptoSection;
+    }
 
-  /* ============================
-     CRYPTO — upload proof (NEW)
-  ============================= */
-  const cryptoUploadWrap   = document.getElementById('cryptoUploadWrap');
-  const cryptoProofInput   = document.getElementById('cryptoProofInput');
-  const cryptoProofPreview = document.getElementById('cryptoProofPreview');
-  const cryptoProofEmpty   = document.getElementById('cryptoProofEmpty');
-  const cryptoUploadBtn    = document.getElementById('cryptoUploadBtn');
-  const cryptoConfirmBtn   = document.getElementById('cryptoConfirmBtn') || document.querySelector('#cryptoSection #completePaymentBtn');
+    function goToPayment() {
+        const total = getCartTotal();
+        if (idrTotalPayEl) idrTotalPayEl.textContent = fmt(total);
+        // Reset upload areas
+        // if (qrisUploadWrap) qrisUploadWrap.hidden = true;
+        // if (cryptoUploadWrap) cryptoUploadWrap.hidden = true;
+        showOnlySection(paymentSection);
+        // Update toggle visual to neither mode
+        toggleWrap.classList.remove("mode-products", "mode-cart");
+        btnProducts.classList.remove("is-active");
+        btnCart.classList.remove("is-active");
+        if (viewToggleSection) viewToggleSection.hidden = true;
+        if (heroSection) heroSection.hidden = true;
+        refreshPayCards && refreshPayCards();
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    }
 
-  // klik "I have Sent the Crypto" => buka form upload (override on-chain handler)
-  if (cryptoConfirmBtn){
-    cryptoConfirmBtn.addEventListener('click', (ev)=>{
-      if(typeof requirePickupOrToast === 'function' && !requirePickupOrToast('crypto')){
-        ev.preventDefault(); ev.stopImmediatePropagation(); return;
-      }
-      ev.preventDefault(); ev.stopImmediatePropagation();
-      if(cryptoUploadWrap){ cryptoUploadWrap.hidden = false; cryptoUploadWrap.scrollIntoView({behavior:'smooth', block:'start'}); }
-    }, true);
-  }
+    function goToQris() {
+        const total = getCartTotal();
+        if (idrTotalQrisEl) idrTotalQrisEl.textContent = fmt(total);
+        showOnlySection(qrisSection);
+        // Render pickup time options for QRIS on first entry
+        if (typeof ensurePickupRenderedFor === "function") {
+            ensurePickupRenderedFor("qris");
+        }
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    }
 
-  if (cryptoProofInput) {
-    cryptoProofInput.addEventListener('change', ()=>{
-      previewSelected(cryptoProofInput, cryptoProofPreview, cryptoProofEmpty);
+    function goToCrypto() {
+        const total = getCartTotal();
+        // Keep simple placeholders for amount display
+        renderCryptoBox && renderCryptoBox();
+        showOnlySection(cryptoSection);
+        // Render pickup time options for Crypto on first entry
+        if (typeof ensurePickupRenderedFor === "function") {
+            ensurePickupRenderedFor("crypto");
+        }
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    }
+
+    // Render
+    function renderBadge() {
+        const count = cart.reduce((s, i) => s + i.quantity, 0);
+        if (count > 0) {
+            cartBadge.style.display = "inline-block";
+            cartBadge.textContent = String(count);
+        } else {
+            cartBadge.style.display = "none";
+            cartBadge.textContent = "0";
+        }
+    }
+
+    function renderSummary() {
+        const totals = computeTotals();
+        const subtotal = totals.subtotal;
+        const comboDiscount = totals.comboDiscount;
+        subtotalEl.textContent = fmt(subtotal);
+        if (discountRow && discountAmountEl) {
+            if (comboDiscount > 0) {
+                discountRow.hidden = false;
+                discountAmountEl.textContent = fmt(comboDiscount);
+            } else {
+                discountRow.hidden = true;
+                discountAmountEl.textContent = "0";
+            }
+        }
+        totalEl.textContent = fmt(totals.totalDue);
+        updatePocPanels(totals);
+    }
+
+    function renderCartList() {
+        if (cart.length === 0) {
+            cartEmpty.hidden = false;
+            cartFilled.hidden = true;
+            return;
+        }
+        cartEmpty.hidden = true;
+        cartFilled.hidden = false;
+        cartItemsEl.innerHTML = "";
+        cart.forEach((item, index) => {
+            const row = document.createElement("div");
+            row.className = "flex gap-4 border border-[#E0DEDB] bg-white p-4";
+            row.innerHTML = `
+              <div class="w-1/2 aspect-square overflow-hidden bg-[rgba(55,50,47,.03)] flex-shrink-0">
+                  <img src="${
+                      item.image ||
+                      "https://placehold.co/96x96/f5f5f5/999999?text=Product"
+                  }" alt="${item.name}" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex-1 flex flex-col justify-between">
+                  <div>
+                      <h4 class="font-serif font-bold text-2xl text-[rgba(55,50,47,.90)] mb-1">${
+                          item.name
+                      }</h4>
+                      <p class="text-sm text-[#605A57]">Rp ${fmt(
+                          item.price * item.quantity
+                      )}</p>
+                  </div>
+                  <div class="flex justify-between items-center">
+                      
+                      <button data-role="dec" data-index="${index}" class="w-8 h-8 p-0 rounded-lg border border-[#E0DEDB] text-[#37322F] bg-transparent hover:bg-[rgba(55,50,47,0.03)]">-</button>
+                      <span class="w-8 text-center font-semibold text-[#37322F]">${
+                          item.quantity
+                      }</span>
+                      <button data-role="inc" data-index="${index}" class="w-8 h-8 p-0 rounded-lg border border-[#E0DEDB] text-[#37322F] bg-transparent hover:bg-[rgba(55,50,47,0.03)]">+</button>
+           
+                  </div>
+              </div>
+          `;
+            cartItemsEl.appendChild(row);
+        });
+    }
+
+    function renderAll() {
+        renderBadge();
+        renderSummary();
+        renderCartList();
+    }
+
+    // View switch
+    function switchView(mode) {
+        const isProducts = mode === "products";
+        productsSection.hidden = !isProducts;
+        cartSection.hidden = isProducts;
+        toggleWrap.classList.toggle("mode-products", isProducts);
+        toggleWrap.classList.toggle("mode-cart", !isProducts);
+        btnProducts.classList.toggle("is-active", isProducts);
+        btnCart.classList.toggle("is-active", !isProducts);
+        if (toggleThumb) {
+            if (isProducts) {
+                toggleThumb.classList.remove("left-[calc(50%+4px)]", "right-1");
+                toggleThumb.classList.add("left-1", "right-[calc(50%+4px)]");
+            } else {
+                toggleThumb.classList.remove("left-1", "right-[calc(50%+4px)]");
+                toggleThumb.classList.add("left-[calc(50%+4px)]", "right-1");
+            }
+        }
+    }
+
+    // Events
+    btnProducts.addEventListener("click", () => switchView("products"));
+    btnCart.addEventListener("click", () => switchView("cart"));
+    browseBtn?.addEventListener("click", () => switchView("products"));
+
+    const addToCartButtons = document.querySelectorAll(
+        '[data-role="add-to-cart"]'
+    );
+    addToCartButtons.forEach((addToCartButton) => {
+        addToCartButton.addEventListener("click", (e) => {
+            const id = parseInt(addToCartButton.getAttribute("data-id"), 10);
+            const name = addToCartButton.getAttribute("data-name") || "Product";
+            const price =
+                parseInt(addToCartButton.getAttribute("data-price"), 10) || 0;
+            const img = addToCartButton.getAttribute("data-img") || "";
+            const type = addToCartButton.getAttribute("data-type");
+            const existing = cart.find((i) => i.id === id);
+            if (existing) existing.quantity += 1;
+            else
+                cart.push({
+                    id,
+                    name,
+                    price,
+                    image: img,
+                    quantity: 1,
+                    type,
+                });
+            save();
+            renderAll();
+            notyf.success(`${name} added to cart`);
+        });
     });
-  }
 
-  if (cryptoUploadBtn){
-    cryptoUploadBtn.addEventListener('click', async ()=>{
-      const f = cryptoProofInput?.files?.[0];
-      if(!f) return toast('Pilih gambar bukti pembayaran');
-
-      const est = computeEstimates();
-      const sel = getCryptoSelection();
-      const amountForServer = sel.type === 'ETH'
-        ? `${est.raw.eth}`
-        : `${est.raw.token} ${sel.raw?.symbol || sel.symbol}`;
-
-      const extra = {
-        address: cryptoAddressInput ? cryptoAddressInput.value : '',
-        network: est.network,
-        amount_crypto: amountForServer,
-        pickup_time: selectedPickupCrypto
-      };
-
-      cryptoUploadBtn.disabled = true;
-      cryptoUploadBtn.textContent = 'Uploading...';
-      try{
-        await uploadProof('crypto', f, extra);
-        toast('Crypto payment proof uploaded');
-        cart = []; save(); renderAll();
-        // kembali ke Products + banner sukses
-        markSuccessForReload();
-        switchPanel('products'); switchView('products');
-        showSuccessBanner();
-      }catch(e){
-        toast(e.message || 'Upload failed');
-      }finally{
-        cryptoUploadBtn.disabled = false;
-        cryptoUploadBtn.textContent = 'Submit Payment Proof';
-      }
+    cartItemsEl.addEventListener("click", (e) => {
+        const decBtn = e.target.closest('[data-role="dec"]');
+        const incBtn = e.target.closest('[data-role="inc"]');
+        const rmBtn = e.target.closest('[data-role="remove"]');
+        if (decBtn) {
+            const idx = parseInt(decBtn.getAttribute("data-index"), 10);
+            cart[idx].quantity -= 1;
+            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            save();
+            renderAll();
+        } else if (incBtn) {
+            const idx = parseInt(incBtn.getAttribute("data-index"), 10);
+            cart[idx].quantity += 1;
+            save();
+            renderAll();
+        } else if (rmBtn) {
+            const idx = parseInt(rmBtn.getAttribute("data-index"), 10);
+            const name = cart[idx]?.name || "Item";
+            cart.splice(idx, 1);
+            save();
+            renderAll();
+            toast(`${name} removed from cart`);
+        }
     });
-  }
 
-  // Seed rates initially & show success if set
-  updateRateTags();
-  maybeShowSuccessOnLoad();
+    // Clear cart
+    clearBtn?.addEventListener("click", () => {
+        if (cart.length === 0) {
+            toast("Cart is already empty");
+            return;
+        }
+        if (confirm("Clear your cart?")) {
+            cart = [];
+            save();
+            renderAll();
+            // Return to products view for a clean state
+            switchView("products");
+            toast("Cart cleared");
+        }
+    });
 
-  /* ============================
-     Init
-  ============================= */
-  load();
-  renderAll();
-  switchView('products');
+    pocRedeemInput?.addEventListener("input", () => {
+        pocState.toUse = Math.floor(Number(pocRedeemInput.value) || 0);
+        renderSummary();
+    });
+    pocRedeemMax?.addEventListener("click", () => {
+        pocState.toUse = pocState.balance;
+        if (pocRedeemInput) pocRedeemInput.value = String(pocState.balance);
+        renderSummary();
+    });
+
+    checkoutBtn.addEventListener("click", () => {
+        if (cart.length === 0) return;
+        goToPayment();
+    });
+
+    // Payment selector events
+    paymentBackBtn?.addEventListener("click", () => {
+        showOnlySection(cartSection);
+        switchView("cart");
+        if (viewToggleSection) viewToggleSection.hidden = false;
+        if (heroSection) heroSection.hidden = false;
+    });
+    paymentContinueBtn?.addEventListener("click", () => {
+        const useQris = paymentOptionQris?.checked;
+        if (useQris) goToQris();
+        else goToCrypto();
+    });
+
+    // QRIS events
+    qrisBackBtn?.addEventListener("click", () => {
+        goToPayment();
+    });
+    qrisCompleteBtn?.addEventListener("click", (ev) => {
+        // Require pickup selection before proceeding
+        if (
+            typeof requirePickupOrToast === "function" &&
+            !requirePickupOrToast("qris")
+        ) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            return;
+        }
+        // Guide user to upload proof
+        if (qrisUploadWrap) {
+            qrisUploadWrap.hidden = false;
+            qrisUploadWrap.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        } else {
+            toast("Please upload payment proof.");
+        }
+    });
+    qrisProofInput?.addEventListener("change", () => {
+        const file = qrisProofInput.files && qrisProofInput.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if (qrisProofEmpty) qrisProofEmpty.classList.add("hidden");
+        if (qrisProofPreview) {
+            qrisProofPreview.src = url;
+            qrisProofPreview.classList.remove("hidden");
+        }
+    });
+    qrisUploadBtn?.addEventListener("click", () => {
+        toast("QRIS proof submitted.");
+    });
+
+    // Crypto events
+    cryptoBackBtn?.addEventListener("click", () => {
+        goToPayment();
+    });
+    cryptoConfirmBtn?.addEventListener("click", (ev) => {
+        // Require pickup selection before showing upload
+        if (
+            typeof requirePickupOrToast === "function" &&
+            !requirePickupOrToast("crypto")
+        ) {
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            return;
+        }
+        if (cryptoUploadWrap) {
+            cryptoUploadWrap.hidden = false;
+            cryptoUploadWrap.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+        }
+        toast("Please upload crypto transfer proof.");
+    });
+    cryptoProofInput?.addEventListener("change", () => {
+        const file = cryptoProofInput.files && cryptoProofInput.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        if (cryptoProofEmpty) cryptoProofEmpty.classList.add("hidden");
+        if (cryptoProofPreview) {
+            cryptoProofPreview.src = url;
+            cryptoProofPreview.classList.remove("hidden");
+        }
+    });
+    cryptoUploadBtn?.addEventListener("click", () => {
+        toast("Crypto proof submitted.");
+    });
+    cryptoCompleteBtn?.addEventListener("click", () => {
+        if (cryptoBanner) {
+            cryptoBanner.hidden = false;
+            cryptoBanner.textContent =
+                "On-chain completion is not yet implemented in this demo.";
+        }
+        toast("On-chain completion is a placeholder.");
+    });
+    async function doCopyAddress() {
+        const full =
+            cryptoAddressInput?.getAttribute("data-full") ||
+            cryptoAddressInput?.value ||
+            "";
+        try {
+            await navigator.clipboard.writeText(full);
+            if (typeof notyf !== "undefined") {
+                notyf.success("Address copied to clipboard");
+            } else {
+                toast("Address copied.");
+            }
+        } catch {
+            // fallback
+            try {
+                const tmp = document.createElement("textarea");
+                tmp.value = full;
+                document.body.appendChild(tmp);
+                tmp.select();
+                document.execCommand("copy");
+                document.body.removeChild(tmp);
+                if (typeof notyf !== "undefined") {
+                    notyf.success("Address copied to clipboard");
+                } else {
+                    toast("Address copied.");
+                }
+            } catch {
+                if (typeof notyf !== "undefined") {
+                    notyf.error("Failed to copy address");
+                } else {
+                    toast("Failed to copy address.");
+                }
+            }
+        }
+    }
+    copyAddressBtn?.addEventListener("click", doCopyAddress);
+    addressDisplay?.addEventListener("click", doCopyAddress);
+
+    async function getRates(from = "IDR", to, amount) {
+        const res = await fetch(
+            `/api/v1/price-conversion?from=${from}&to=${to}&amount=${amount}`
+        );
+        if (!res.ok) {
+            return null;
+        }
+        const json = await res.json();
+        const { data, status } = json;
+        if (status.error_message) {
+            return null;
+        }
+        return {
+            price: data[0].quote[to].price,
+            lastUpdated: data[0].quote[to].last_updated,
+        };
+    }
+
+    function getSelectedCrypto() {
+        if (cryptoChoiceEth?.checked) return "ETH";
+        if (cryptoChoiceUsdt?.checked) return "USDT";
+        if (cryptoChoiceUsdc?.checked) return "USDC";
+        return "ETH";
+    }
+
+    async function renderCryptoBox() {
+        const totalIdr = getCartTotal();
+        const sel = getSelectedCrypto();
+        if (networkPill) networkPill.textContent = "Arbitrum One";
+        if (cryptoNetworkEl) cryptoNetworkEl.textContent = "Arbitrum One";
+        if (cryptoAssetLogo) {
+            cryptoAssetLogo.src = "";
+            cryptoAssetLogo.alt = "";
+        }
+        cryptoAmountEl.textContent = `fetching...`;
+        if (sel === "ETH") {
+            const rates = await getRates("IDR", "ETH", totalIdr);
+            const price = rates?.price ?? 0;
+            cryptoAmountEl.textContent = `${price.toFixed(6)} ETH`;
+            if (cryptoAssetLogo) {
+                cryptoAssetLogo.src = "/images/ethereum-logo.png";
+                cryptoAssetLogo.alt = "ETH";
+            }
+        } else {
+            const rates = await getRates("IDR", sel, totalIdr);
+            const price = rates?.price ?? 0;
+            cryptoAmountEl.textContent = `${price.toFixed(2)} ${sel}`;
+            if (cryptoAssetLogo) {
+                cryptoAssetLogo.src =
+                    sel === "USDT"
+                        ? "/images/usdt-logo.png"
+                        : "/images/usdc-logo.png";
+                cryptoAssetLogo.alt = sel;
+            }
+        }
+        // Update guide currency labels
+        document.querySelectorAll(".guideSymbol").forEach((el) => {
+            el.textContent = sel;
+        });
+        const guideTitle = document.getElementById("guideSymbol");
+        if (guideTitle) guideTitle.textContent = sel;
+    }
+
+    // selection handlers
+    [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].forEach((el) => {
+        el?.addEventListener("change", renderCryptoBox);
+        // style selected pill
+        el?.parentElement?.addEventListener("click", () => {
+            const labels = [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc]
+                .map((i) => i?.parentElement)
+                .filter(Boolean);
+            labels.forEach((label) => {
+                const input = label.querySelector('input[type="radio"]');
+                const checked = input && input.checked;
+                label.className =
+                    "inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border text-sm cursor-pointer transition w-full " +
+                    (checked
+                        ? "border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]"
+                        : "border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50");
+            });
+        });
+    });
+    // Initialize selection styles and the amount box (USDT default)
+    (function initCryptoChoiceUI() {
+        const labels = [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc]
+            .map((i) => i?.parentElement)
+            .filter(Boolean);
+        labels.forEach((label) => {
+            const input = label.querySelector('input[type="radio"]');
+            const checked = input && input.checked;
+            label.className =
+                "inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border text-sm cursor-pointer transition w-full " +
+                (checked
+                    ? "border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]"
+                    : "border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50");
+        });
+        renderCryptoBox();
+    })();
+    // Toggle guide visibility
+    const guideToggleBtn = document.getElementById("cryptoGuideToggle");
+    const guideBody = document.getElementById("cryptoGuideBody");
+    guideToggleBtn?.addEventListener("click", () => {
+        if (!guideBody) return;
+        const isHidden = guideBody.hasAttribute("hidden");
+        if (isHidden) {
+            guideBody.removeAttribute("hidden");
+            guideToggleBtn.textContent = "Hide guide";
+        } else {
+            guideBody.setAttribute("hidden", "");
+            guideToggleBtn.textContent = "Show guide";
+        }
+    });
+
+    /* ============================
+       Pickup Time Selector (QRIS & Crypto)
+    ============================= */
+    const pickupQrisContainer = document.getElementById("pickupQris");
+    const pickupCryptoContainer = document.getElementById("pickupCrypto");
+
+    let selectedPickupQris = null;
+    let selectedPickupCrypto = null;
+
+    const pickupSchedule = [
+        {
+            id: "fri-21",
+            label: "Friday, 21 Nov",
+            detail: "13:00 – 16:00",
+            date: "2025-11-21",
+            start: 13,
+            end: 17,
+        },
+        {
+            id: "sat-29",
+            label: "Saturday, 29 Nov",
+            detail: "09:00 – 17:00",
+            date: "2025-11-29",
+            start: 9,
+            end: 17,
+        },
+    ];
+
+    const pickupDaySelectorEnabled = true;
+    const pickupCustomDayEnabled = false;
+    const pickupTimeSlotsEnabled = false;
+
+    function makeHourSlots(startHour = 9, endHour = 17) {
+        const slots = ["Now"];
+        for (let h = startHour; h <= endHour; h++) {
+            const hh = String(h).padStart(2, "0");
+            slots.push(`${hh}:00`);
+        }
+        return slots;
+    }
+
+    function renderPickup(containerEl, groupName, onChange) {
+        if (!containerEl) return;
+        containerEl.innerHTML = "";
+
+        const wrap = document.createElement("div");
+        wrap.className = "bg-white border border-[#E0DEDB] rounded-xl p-4";
+
+        const title = document.createElement("div");
+        title.className = "text-sm font-medium text-[#37322F] mb-2";
+        title.textContent = "Pickup schedule";
+        wrap.appendChild(title);
+
+        const scheduleList = document.createElement("ul");
+        scheduleList.className = "space-y-1 text-sm text-[#605A57] mb-3";
+        pickupSchedule.forEach((slot) => {
+            const item = document.createElement("li");
+            item.innerHTML = `<span class="font-semibold">${slot.label}</span><span class="ml-2 text-xs text-[#8C7C73]">${slot.detail}</span>`;
+            scheduleList.appendChild(item);
+        });
+        wrap.appendChild(scheduleList);
+
+        let dayGrid = null;
+        let customDateWrap = null;
+        let customDateInput = null;
+
+        if (pickupDaySelectorEnabled) {
+            const dayTitle = document.createElement("div");
+            dayTitle.className = "text-sm font-medium text-[#37322F] mb-2";
+            dayTitle.textContent = "Choose pickup day";
+            wrap.appendChild(dayTitle);
+
+            dayGrid = document.createElement("div");
+            dayGrid.className = "flex flex-wrap gap-2 items-center";
+            wrap.appendChild(dayGrid);
+
+            if (pickupCustomDayEnabled) {
+                customDateWrap = document.createElement("div");
+                customDateWrap.className = "mt-2 w-full";
+                customDateWrap.style.display = "none";
+                customDateInput = document.createElement("input");
+                customDateInput.type = "date";
+                customDateInput.className =
+                    "pickup-input w-full rounded-lg border border-[#E0DEDB] px-3 py-2 text-sm";
+                customDateInput.addEventListener("input", () => {
+                    state.customDate = customDateInput.value;
+                    emit();
+                });
+                customDateWrap.appendChild(customDateInput);
+                wrap.appendChild(customDateWrap);
+            }
+        }
+
+        const state = {
+            scheduleId: pickupSchedule[0]?.id ?? "custom",
+            customDate: "",
+            time: "Now",
+            customTime: "",
+        };
+
+        const timeTitle = document.createElement("div");
+        timeTitle.className = "text-sm font-medium text-[#37322F] my-2";
+        timeTitle.textContent = "Choose time";
+        wrap.appendChild(timeTitle);
+
+        const timeRow = document.createElement("div");
+        timeRow.className = "flex items-center gap-2";
+        wrap.appendChild(timeRow);
+
+        const nowLabel = document.createElement("label");
+        nowLabel.className =
+            "inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-sm font-medium text-[#2F241E] bg-[#F7F4F1] border-[#37322F] shadow-inner shrink-0";
+        const nowInput = document.createElement("input");
+        nowInput.type = "radio";
+        nowInput.name = `${groupName}_time_mode`;
+        nowInput.value = "now";
+        nowInput.checked = true;
+        nowInput.className = "sr-only";
+        nowInput.addEventListener("change", () => {
+            state.time = "Now";
+            state.customTime = "";
+            customTimeInput.value = "";
+            updateTimeUI();
+            emit();
+        });
+        nowLabel.appendChild(nowInput);
+        const nowText = document.createElement("span");
+        nowText.textContent = "Now";
+        nowLabel.appendChild(nowText);
+        timeRow.appendChild(nowLabel);
+
+        const customTimeInput = document.createElement("input");
+        customTimeInput.type = "time";
+        const customTimeBaseClass =
+            "flex-1 rounded-lg border border-[#E0DEDB] px-3 py-2 text-sm text-[#2F241E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F] transition";
+        customTimeInput.className = customTimeBaseClass;
+        customTimeInput.addEventListener("input", () => {
+            state.customTime = customTimeInput.value;
+            if (state.customTime) {
+                state.time = "";
+            }
+            updateTimeUI();
+            emit();
+        });
+        timeRow.appendChild(customTimeInput);
+
+        function styleChip(labelEl, checked) {
+            labelEl.className =
+                "inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors shrink-0 " +
+                (checked
+                    ? "border-[#37322F] bg-[#F7F4F1] text-[#2F241E] shadow-inner"
+                    : "border-[#E0DEDB] text-[#4A3F36] bg-white hover:bg-[#F7F4F1]");
+        }
+
+        function updateTimeUI() {
+            const usingNow = !state.customTime;
+            styleChip(nowLabel, usingNow);
+            if (usingNow) {
+                customTimeInput.className = customTimeBaseClass;
+            } else if (state.customTime) {
+                customTimeInput.className =
+                    customTimeBaseClass +
+                    " border-[#37322F] ring-1 ring-[#37322F] bg-[#FBFAF9]";
+            }
+        }
+
+        function renderDayOptions() {
+            if (!pickupDaySelectorEnabled || !dayGrid) return;
+            dayGrid.innerHTML = "";
+            pickupSchedule.forEach((day) => {
+                const label = document.createElement("label");
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = `${groupName}_day`;
+                input.value = day.id;
+                input.className = "sr-only";
+                if (state.scheduleId === day.id) input.checked = true;
+                styleChip(label, state.scheduleId === day.id);
+                input.addEventListener("change", () => {
+                    state.scheduleId = day.id;
+                    state.customDate = "";
+                    if (customDateInput) customDateInput.value = "";
+                    state.time = "Now";
+                    if (customDateWrap) customDateWrap.style.display = "none";
+                    renderDayOptions();
+                    updateTimeUI();
+                    emit();
+                });
+                label.appendChild(input);
+                const text = document.createElement("span");
+                text.textContent = day.label;
+                label.appendChild(text);
+                dayGrid.appendChild(label);
+            });
+
+            if (pickupCustomDayEnabled && customDateWrap) {
+                const customLabel = document.createElement("label");
+                const customInput = document.createElement("input");
+                customInput.type = "radio";
+                customInput.name = `${groupName}_day`;
+                customInput.value = "custom";
+                customInput.className = "sr-only";
+                if (state.scheduleId === "custom") customInput.checked = true;
+                styleChip(customLabel, state.scheduleId === "custom");
+                customInput.addEventListener("change", () => {
+                    state.scheduleId = "custom";
+                    customDateWrap.style.display = "block";
+                    renderDayOptions();
+                    updateTimeUI();
+                    emit();
+                });
+                customLabel.appendChild(customInput);
+                const customText = document.createElement("span");
+                customText.textContent = "Custom day";
+                customLabel.appendChild(customText);
+                dayGrid.appendChild(customLabel);
+
+                customDateWrap.style.display =
+                    state.scheduleId === "custom" ? "block" : "none";
+            }
+        }
+
+        function buildSelection() {
+            const schedule = pickupSchedule.find(
+                (slot) => slot.id === state.scheduleId
+            );
+            const fallbackDate = pickupSchedule[0]?.date ?? "";
+            const dateValue =
+                state.scheduleId === "custom"
+                    ? state.customDate
+                    : schedule?.date ?? fallbackDate;
+            const timeValue = state.customTime || state.time;
+            if (!dateValue || !timeValue) {
+                return null;
+            }
+            return {
+                date: dateValue,
+                time: timeValue,
+                iso: `${dateValue}T${timeValue}`,
+                label: `${dateValue} ${timeValue}`,
+            };
+        }
+
+        function emit() {
+            const selection = buildSelection();
+            onChange(selection);
+        }
+
+        if (pickupDaySelectorEnabled) {
+            renderDayOptions();
+        }
+        updateTimeUI();
+        emit();
+
+        containerEl.appendChild(wrap);
+    }
+
+    function ensurePickupRenderedFor(panel) {
+        if (
+            panel === "qris" &&
+            pickupQrisContainer &&
+            !pickupQrisContainer.dataset.rendered
+        ) {
+            renderPickup(pickupQrisContainer, "pickup_qris", (val) => {
+                selectedPickupQris = val;
+            });
+            pickupQrisContainer.dataset.rendered = "1";
+        }
+        if (
+            panel === "crypto" &&
+            pickupCryptoContainer &&
+            !pickupCryptoContainer.dataset.rendered
+        ) {
+            renderPickup(pickupCryptoContainer, "pickup_crypto", (val) => {
+                selectedPickupCrypto = val;
+            });
+            pickupCryptoContainer.dataset.rendered = "1";
+        }
+    }
+
+    function requirePickupOrToast(type) {
+        const val = type === "qris" ? selectedPickupQris : selectedPickupCrypto;
+        if (!val || !val.date || !val.time) {
+            toast("Please choose a pickup day and time first");
+            return false;
+        }
+        return true;
+    }
+
+    // Note: ensure pickup sections are rendered when entering the panels via our navigation
+
+    // Init
+    load();
+    renderAll();
+    switchView("products");
 })();

@@ -3,6 +3,7 @@
 namespace App\View\Components\Layout;
 
 use App\Services\BlockchainClient;
+use App\Support\PoCTokenFormatter;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -10,9 +11,6 @@ use Illuminate\View\Component;
 
 class Navbar extends Component
 {
-    private const TOKEN_DECIMALS = 18;
-    private const BALANCE_PRECISION = 2;
-
     public ?string $userName;
 
     public ?string $walletAddress;
@@ -20,6 +18,8 @@ class Navbar extends Component
     public string $walletDisplay;
 
     public string $tokenBalanceDisplay;
+
+    private string $tokenBalanceRaw = "0";
 
     /**
      * @var array<int, array{label: string, href: string, icon: string}>
@@ -33,9 +33,10 @@ class Navbar extends Component
         $this->userName = $user?->name;
         $this->walletAddress = $user?->wallet_address;
         $this->walletDisplay = $this->formatWalletAddress($this->walletAddress);
-        $this->tokenBalanceDisplay = $user
-            ? $this->resolveTokenBalance($this->walletAddress)
-            : $this->formatZeroBalance();
+        $this->tokenBalanceRaw = $user
+            ? $this->fetchTokenBalance($this->walletAddress)
+            : "0";
+        $this->tokenBalanceDisplay = PoCTokenFormatter::format($this->tokenBalanceRaw);
 
         if ($user) {
             $this->menuLinks = [
@@ -76,70 +77,18 @@ class Navbar extends Component
         return substr($address, 0, 6) . "..." . substr($address, -4);
     }
 
-    private function resolveTokenBalance(?string $walletAddress): string
+    private function fetchTokenBalance(?string $walletAddress): string
     {
         if (!$walletAddress) {
-            return $this->formatZeroBalance();
-        }
-
-        try {
-            $raw = $this->blockchainClient->pocTokenBalanceOf($walletAddress);
-            return $this->formatTokenBalance($raw);
-        } catch (\Throwable $exception) {
-            report($exception);
-
-            return "—";
-        }
-    }
-
-    private function formatTokenBalance(string $rawValue): string
-    {
-        if ($rawValue === "" || !ctype_digit($rawValue)) {
-            return $rawValue;
-        }
-
-        $rawValue = ltrim($rawValue, "0");
-        if ($rawValue === "") {
-            return $this->formatZeroBalance();
-        }
-
-        $decimals = self::TOKEN_DECIMALS;
-
-        if ($decimals === 0) {
-            return $this->formatThousands($rawValue);
-        }
-
-        if (strlen($rawValue) <= $decimals) {
-            $rawValue = str_pad($rawValue, $decimals + 1, "0", STR_PAD_LEFT);
-        }
-
-        $intPart = substr($rawValue, 0, -$decimals) ?: "0";
-        $fraction = substr($rawValue, -$decimals);
-
-        $precision = max(self::BALANCE_PRECISION, 0);
-        if ($precision === 0) {
-            return $this->formatThousands(ltrim($intPart, "0") ?: "0");
-        }
-
-        $fraction = substr($fraction, 0, $precision);
-        $fraction = str_pad($fraction, $precision, "0");
-
-        $intFormatted = $this->formatThousands(ltrim($intPart, "0") ?: "0");
-
-        return $intFormatted . "." . $fraction;
-    }
-
-    private function formatZeroBalance(): string
-    {
-        if (self::BALANCE_PRECISION <= 0) {
             return "0";
         }
 
-        return "0." . str_repeat("0", self::BALANCE_PRECISION);
-    }
+        try {
+            return $this->blockchainClient->pocTokenBalanceOf($walletAddress);
+        } catch (\Throwable $exception) {
+            report($exception);
 
-    private function formatThousands(string $value): string
-    {
-        return preg_replace("/\B(?=(\d{3})+(?!\d))/", ",", $value) ?? $value;
+            return "0";
+        }
     }
 }

@@ -24,6 +24,9 @@
     </section>
     </header>
 
+    <div id="pocMeta" data-balance="{{ $pocTokenBalance ?? 0 }}" data-display="{{ $pocBalanceDisplay ?? '0.00' }}"
+        class="hidden" aria-hidden="true"></div>
+
     {{-- View Toggle --}}
     <section id="viewToggleSection" class="relative py-9">
         <div class="max-w-[1060px] mx-auto px-6 flex justify-center">
@@ -138,17 +141,55 @@
                     <div id="cartItems" class="w-full flex flex-col gap-3"></div>
                 </div>
 
-                <div class="bg-white border border-[#E0DEDB] p-6 sticky top-6 w-full">
+                <div class="bg-white border border-[#E0DEDB] p-6 sticky top-6 w-full space-y-4">
                     <h3 class="font-serif font-medium text-xl text-[#49423D] mb-4">Order Summary</h3>
+
+                    <div id="pocRedeemSection" @class([
+                        'rounded-2xl border border-[#E0DEDB] px-4 py-3 space-y-3 bg-white',
+                        'hidden' => ($pocTokenBalance ?? 0) <= 0,
+                    ])>
+                        <div class="flex items-center gap-3">
+                            <div class="flex-1">
+                                <p class="text-[11px] uppercase tracking-[0.08em] text-[#8C7C73]">Use PoC Tokens</p>
+                                <p class="text-sm text-[#49423D]">Available:
+                                    <span class="font-semibold" id="pocBalanceLabel">
+                                        {{ number_format($pocTokenBalance ?? 0, 0, '.', ',') }}
+                                    </span>
+                                    PoC
+                                </p>
+                            </div>
+                            <img src="{{ asset('images/poc-token.png') }}" alt="PoC token"
+                                class="h-10 w-10 object-contain">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="number" min="0" step="1" id="pocRedeemInput"
+                                class="flex-1 rounded-xl border border-[#E0DEDB] px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F]"
+                                placeholder="Enter tokens to use">
+                            <button type="button" id="pocRedeemMax"
+                                class="px-4 py-2 rounded-xl border border-[#E0DEDB] text-sm font-medium text-[#37322F] hover:bg-[#F7F4F1]">Use
+                                Max</button>
+                        </div>
+                        <p class="text-[12px] text-[#6C625B]">1 PoC Token = Rp 1. Discount applies instantly to this
+                            order.</p>
+                        <div class="flex justify-between text-sm font-semibold text-[#0F8A4B]">
+                            <span>Discount from tokens</span>
+                            <span>−Rp <span id="pocRedeemSummaryValue">0</span></span>
+                        </div>
+                    </div>
 
                     <div class="border-b border-[#E0DEDB] pb-4 mb-4">
                         <div class="flex justify-between text-sm mb-1">
                             <span class="">Subtotal</span>
                             <span>Rp <span id="subtotalAmount">0</span></span>
                         </div>
-                        <div id="discountRow" class="flex justify-between text-sm mb-1 text-[#DC2626]" hidden>
+                        <div id="discountRow" class="flex justify-between text-sm mb-1 text-[#0F8A4B]" hidden>
                             <span class="">Coffee + Donut Discount</span>
                             <span>−Rp <span id="discountAmount">0</span></span>
+                        </div>
+                        <div id="pocDiscountRow"
+                            class="flex justify-between text-sm mb-1 text-[#0F8A4B] font-semibold" hidden>
+                            <span>PoC Token Discount</span>
+                            <span>−Rp <span id="pocDiscountValue">0</span></span>
                         </div>
                     </div>
 
@@ -156,6 +197,28 @@
                         <span class="font-serif font-bold text-lg text-[#37322F]">Total</span>
                         <span class="font-serif font-bold text-2xl text-[#37322F]">Rp <span
                                 id="totalAmount">0</span></span>
+                    </div>
+
+                    <div id="pocEarnBox"
+                        class="rounded-2xl border border-[#E0DEDB] bg-[#FBFAF9] px-4 py-3 flex flex-col gap-2">
+                        <div class="flex flex-col items-start justify-between gap-4">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-[0.08em] text-[#8C7C73] mb-1">PoC tokens
+                                    you'll
+                                    earn</p>
+                                <div class="flex items-center gap-2">
+                                    <img src="{{ asset('images/poc-token.png') }}" alt="PoC token"
+                                        class="h-8 w-8 object-contain">
+                                    <p class="text-2xl font-serif text-[#2F241E]">
+                                        +<span id="pocEarnValue">0</span> PoC
+                                    </p>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-[#6C625B]">
+                                Earn 10% tokens on every completed payment. PoC tokens spent don’t
+                                generate new rewards.
+                            </p>
+                        </div>
                     </div>
 
                     <button id="checkoutBtn"
@@ -464,747 +527,7 @@
         </div>
     </section>
 
-    <script>
-        (function() {
-            'use strict';
-
-            const LS_KEY = 'cart';
-            let cart = [];
-
-            // EL
-            const toggleWrap = document.getElementById('toggleWrap');
-            const btnProducts = document.getElementById('btnProducts');
-            const btnCart = document.getElementById('btnCart');
-            const cartBadge = document.getElementById('cartBadge');
-            const viewToggleSection = document.getElementById('viewToggleSection');
-            const heroSection = document.getElementById('heroSection');
-            const toggleThumb = document.getElementById('toggleThumb');
-
-            const productsSection = document.getElementById('productsSection');
-            const cartSection = document.getElementById('cartSection');
-            const cartEmpty = document.getElementById('cartEmpty');
-            const cartFilled = document.getElementById('cartFilled');
-            const cartItemsEl = document.getElementById('cartItems');
-
-            const subtotalEl = document.getElementById('subtotalAmount');
-            const totalEl = document.getElementById('totalAmount');
-            const discountRow = document.getElementById('discountRow');
-            const discountAmountEl = document.getElementById('discountAmount');
-
-            const browseBtn = document.getElementById('browseBtn');
-            const checkoutBtn = document.getElementById('checkoutBtn');
-            const clearBtn = document.getElementById('clearBtn');
-            const toastEl = document.getElementById('toast');
-
-            // Payment sections
-            const paymentSection = document.getElementById('paymentSection');
-            const paymentBackBtn = document.getElementById('paymentBackBtn');
-            const paymentContinueBtn = document.getElementById('paymentContinueBtn');
-            const paymentOptionQris = document.getElementById('paymentOptionQris');
-            const paymentOptionCrypto = document.getElementById('paymentOptionCrypto');
-            const idrTotalPayEl = document.getElementById('idrTotalPay');
-            // Pretty pay-card selection
-            const payCardQris = paymentSection ? paymentSection.querySelector('label[data-pay-card="qris"]') : null;
-            const payCardCrypto = paymentSection ? paymentSection.querySelector('label[data-pay-card="crypto"]') : null;
-
-            function refreshPayCards() {
-                const isQris = !!paymentOptionQris?.checked;
-                const base =
-                    'cursor-pointer rounded-xl border p-4 flex items-center gap-3 transition ';
-                if (payCardQris) {
-                    payCardQris.className = base + (isQris ?
-                        'border-[#37322F] bg-[#FBFAF9] ring-1 ring-[#37322F]' :
-                        'border-[#E0DEDB] bg-white hover:bg-gray-50');
-                }
-                if (payCardCrypto) {
-                    payCardCrypto.className = base + (!isQris ?
-                        'border-[#37322F] bg-[#FBFAF9] ring-1 ring-[#37322F]' :
-                        'border-[#E0DEDB] bg-white hover:bg-gray-50');
-                }
-            }
-            paymentOptionQris?.addEventListener('change', refreshPayCards);
-            paymentOptionCrypto?.addEventListener('change', refreshPayCards);
-
-            // QRIS
-            const qrisSection = document.getElementById('qrisSection');
-            const qrisBackBtn = document.getElementById('qrisBackBtn');
-            const idrTotalQrisEl = document.getElementById('idrTotalQris');
-            const qrisUploadWrap = document.getElementById('qrisUploadWrap');
-            const qrisProofInput = document.getElementById('qrisProofInput');
-            const qrisProofEmpty = document.getElementById('qrisProofEmpty');
-            const qrisProofPreview = document.getElementById('qrisProofPreview');
-            const qrisUploadBtn = document.getElementById('qrisUploadBtn');
-            // Note: duplicate id 'completePaymentBtn' exists; scope within section
-            const qrisCompleteBtn = qrisSection ? qrisSection.querySelector('#completePaymentBtn') : null;
-
-            // Crypto
-            const cryptoSection = document.getElementById('cryptoSection');
-            const cryptoBackBtn = document.getElementById('cryptoBackBtn');
-            const cryptoConfirmBtn = document.getElementById('cryptoConfirmBtn');
-            const cryptoUploadWrap = document.getElementById('cryptoUploadWrap');
-            const cryptoProofInput = document.getElementById('cryptoProofInput');
-            const cryptoProofEmpty = document.getElementById('cryptoProofEmpty');
-            const cryptoProofPreview = document.getElementById('cryptoProofPreview');
-            const cryptoUploadBtn = document.getElementById('cryptoUploadBtn');
-            // duplicate id, scope within crypto section
-            const cryptoCompleteBtn = cryptoSection ? cryptoSection.querySelector('#completePaymentBtn') : null;
-            const copyAddressBtn = document.getElementById('copyAddressBtn');
-            const addressDisplay = document.getElementById('addressDisplay');
-            const cryptoAddressInput = document.getElementById('cryptoAddressInput');
-            const cryptoBanner = document.getElementById('cryptoBanner');
-            const cryptoNetworkEl = document.getElementById('cryptoNetwork');
-            const cryptoAmountEl = document.getElementById('cryptoAmount');
-            const cryptoUsdEl = document.getElementById('cryptoUsd');
-            const cryptoAssetLogo = document.getElementById('cryptoAssetLogo');
-            const networkPill = document.getElementById('networkPill');
-            const rateRefreshBtn = document.getElementById('rateRefreshBtn');
-            const cryptoChoiceEth = document.getElementById('cryptoChoiceEth');
-            const cryptoChoiceUsdt = document.getElementById('cryptoChoiceUsdt');
-            const cryptoChoiceUsdc = document.getElementById('cryptoChoiceUsdc');
-
-            // Utils
-            const fmt = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
-            const save = () => localStorage.setItem(LS_KEY, JSON.stringify(cart));
-            const load = () => {
-                try {
-                    cart = JSON.parse(localStorage.getItem(LS_KEY) || '[]') || [];
-                } catch {
-                    cart = [];
-                }
-            };
-            const toast = (msg) => {
-                if (!toastEl) return;
-                toastEl.textContent = msg;
-                toastEl.hidden = false;
-                setTimeout(() => {
-                    if (toastEl) toastEl.hidden = true;
-                }, 2000);
-            };
-
-            const computeSubtotal = () => cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-            const computeCoffeeDonutDiscount = () => {
-                let coffeeQty = 0;
-                let donutQty = 0;
-                for (const item of cart) {
-                    const n = (item.type || '').toLowerCase();
-                    if (n.includes('coffee')) coffeeQty += item.quantity || 0;
-                    if (n.includes('donut')) donutQty += item.quantity || 0;
-                }
-                const pairs = Math.min(coffeeQty, donutQty);
-                const discountPerPair = 2000; // 7000 → 5000
-                return Math.max(0, pairs * discountPerPair);
-            };
-            const getCartTotal = () => {
-                const subtotal = computeSubtotal();
-                const discount = computeCoffeeDonutDiscount();
-                return Math.max(0, subtotal - discount);
-            };
-
-            function showOnlySection(section) {
-                // Core sections
-                productsSection.hidden = section !== productsSection;
-                cartSection.hidden = section !== cartSection;
-                paymentSection.hidden = section !== paymentSection;
-                qrisSection.hidden = section !== qrisSection;
-                cryptoSection.hidden = section !== cryptoSection;
-            }
-
-            function goToPayment() {
-                const total = getCartTotal();
-                if (idrTotalPayEl) idrTotalPayEl.textContent = fmt(total);
-                // Reset upload areas
-                // if (qrisUploadWrap) qrisUploadWrap.hidden = true;
-                // if (cryptoUploadWrap) cryptoUploadWrap.hidden = true;
-                showOnlySection(paymentSection);
-                // Update toggle visual to neither mode
-                toggleWrap.classList.remove('mode-products', 'mode-cart');
-                btnProducts.classList.remove('is-active');
-                btnCart.classList.remove('is-active');
-                if (viewToggleSection) viewToggleSection.hidden = true;
-                if (heroSection) heroSection.hidden = true;
-                refreshPayCards && refreshPayCards();
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-            }
-
-            function goToQris() {
-                const total = getCartTotal();
-                if (idrTotalQrisEl) idrTotalQrisEl.textContent = fmt(total);
-                showOnlySection(qrisSection);
-                // Render pickup time options for QRIS on first entry
-                if (typeof ensurePickupRenderedFor === 'function') {
-                    ensurePickupRenderedFor('qris');
-                }
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-            }
-
-            function goToCrypto() {
-                const total = getCartTotal();
-                // Keep simple placeholders for amount display
-                renderCryptoBox && renderCryptoBox();
-                showOnlySection(cryptoSection);
-                // Render pickup time options for Crypto on first entry
-                if (typeof ensurePickupRenderedFor === 'function') {
-                    ensurePickupRenderedFor('crypto');
-                }
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-            }
-
-            // Render
-            function renderBadge() {
-                const count = cart.reduce((s, i) => s + i.quantity, 0);
-                if (count > 0) {
-                    cartBadge.style.display = 'inline-block';
-                    cartBadge.textContent = String(count);
-                } else {
-                    cartBadge.style.display = 'none';
-                    cartBadge.textContent = '0';
-                }
-            }
-
-            function renderSummary() {
-                const subtotal = computeSubtotal();
-                const discount = computeCoffeeDonutDiscount();
-                subtotalEl.textContent = fmt(subtotal);
-                if (discountRow && discountAmountEl) {
-                    if (discount > 0) {
-                        discountRow.hidden = false;
-                        discountAmountEl.textContent = fmt(discount);
-                    } else {
-                        discountRow.hidden = true;
-                        discountAmountEl.textContent = '0';
-                    }
-                }
-                totalEl.textContent = fmt(Math.max(0, subtotal - discount));
-            }
-
-            function renderCartList() {
-                if (cart.length === 0) {
-                    cartEmpty.hidden = false;
-                    cartFilled.hidden = true;
-                    return;
-                }
-                cartEmpty.hidden = true;
-                cartFilled.hidden = false;
-                cartItemsEl.innerHTML = '';
-                cart.forEach((item, index) => {
-                    const row = document.createElement('div');
-                    row.className = 'flex gap-4 border border-[#E0DEDB] bg-white p-4';
-                    row.innerHTML = `
-                        <div class="w-1/2 aspect-square overflow-hidden bg-[rgba(55,50,47,.03)] flex-shrink-0">
-                            <img src="${item.image || 'https://placehold.co/96x96/f5f5f5/999999?text=Product'}" alt="${item.name}" class="w-full h-full object-cover" />
-                        </div>
-                        <div class="flex-1 flex flex-col justify-between">
-                            <div>
-                                <h4 class="font-serif font-bold text-2xl text-[rgba(55,50,47,.90)] mb-1">${item.name}</h4>
-                                <p class="text-sm text-[#605A57]">Rp ${fmt(item.price * item.quantity)}</p>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                
-                                <button data-role="dec" data-index="${index}" class="w-8 h-8 p-0 rounded-lg border border-[#E0DEDB] text-[#37322F] bg-transparent hover:bg-[rgba(55,50,47,0.03)]">-</button>
-                                <span class="w-8 text-center font-semibold text-[#37322F]">${item.quantity}</span>
-                                <button data-role="inc" data-index="${index}" class="w-8 h-8 p-0 rounded-lg border border-[#E0DEDB] text-[#37322F] bg-transparent hover:bg-[rgba(55,50,47,0.03)]">+</button>
-                     
-                            </div>
-                        </div>
-                    `;
-                    cartItemsEl.appendChild(row);
-                });
-            }
-
-            function renderAll() {
-                renderBadge();
-                renderSummary();
-                renderCartList();
-            }
-
-            // View switch
-            function switchView(mode) {
-                const isProducts = mode === 'products';
-                productsSection.hidden = !isProducts;
-                cartSection.hidden = isProducts;
-                toggleWrap.classList.toggle('mode-products', isProducts);
-                toggleWrap.classList.toggle('mode-cart', !isProducts);
-                btnProducts.classList.toggle('is-active', isProducts);
-                btnCart.classList.toggle('is-active', !isProducts);
-                if (toggleThumb) {
-                    if (isProducts) {
-                        toggleThumb.classList.remove('left-[calc(50%+4px)]', 'right-1');
-                        toggleThumb.classList.add('left-1', 'right-[calc(50%+4px)]');
-                    } else {
-                        toggleThumb.classList.remove('left-1', 'right-[calc(50%+4px)]');
-                        toggleThumb.classList.add('left-[calc(50%+4px)]', 'right-1');
-                    }
-                }
-            }
-
-            // Events
-            btnProducts.addEventListener('click', () => switchView('products'));
-            btnCart.addEventListener('click', () => switchView('cart'));
-            browseBtn?.addEventListener('click', () => switchView('products'));
-
-            const addToCartButtons = document.querySelectorAll('[data-role="add-to-cart"]');
-            addToCartButtons.forEach(addToCartButton => {
-                addToCartButton.addEventListener('click', (e) => {
-                    const id = parseInt(addToCartButton.getAttribute('data-id'), 10);
-                    const name = addToCartButton.getAttribute('data-name') || 'Product';
-                    const price = parseInt(addToCartButton.getAttribute('data-price'), 10) || 0;
-                    const img = addToCartButton.getAttribute('data-img') || '';
-                    const type = addToCartButton.getAttribute('data-type');
-                    const existing = cart.find(i => i.id === id);
-                    if (existing) existing.quantity += 1;
-                    else cart.push({
-                        id,
-                        name,
-                        price,
-                        image: img,
-                        quantity: 1,
-                        type
-                    });
-                    save();
-                    renderAll();
-                    notyf.success(`${name} added to cart`);
-                });
-            })
-
-
-            cartItemsEl.addEventListener('click', (e) => {
-                const decBtn = e.target.closest('[data-role="dec"]');
-                const incBtn = e.target.closest('[data-role="inc"]');
-                const rmBtn = e.target.closest('[data-role="remove"]');
-                if (decBtn) {
-                    const idx = parseInt(decBtn.getAttribute('data-index'), 10);
-                    cart[idx].quantity -= 1;
-                    if (cart[idx].quantity <= 0) cart.splice(idx, 1);
-                    save();
-                    renderAll();
-                } else if (incBtn) {
-                    const idx = parseInt(incBtn.getAttribute('data-index'), 10);
-                    cart[idx].quantity += 1;
-                    save();
-                    renderAll();
-                } else if (rmBtn) {
-                    const idx = parseInt(rmBtn.getAttribute('data-index'), 10);
-                    const name = cart[idx]?.name || 'Item';
-                    cart.splice(idx, 1);
-                    save();
-                    renderAll();
-                    toast(`${name} removed from cart`);
-                }
-            });
-
-            // Clear cart
-            clearBtn?.addEventListener('click', () => {
-                if (cart.length === 0) {
-                    toast('Cart is already empty');
-                    return;
-                }
-                if (confirm('Clear your cart?')) {
-                    cart = [];
-                    save();
-                    renderAll();
-                    // Return to products view for a clean state
-                    switchView('products');
-                    toast('Cart cleared');
-                }
-            });
-
-            checkoutBtn.addEventListener('click', () => {
-                if (cart.length === 0) return;
-                goToPayment();
-            });
-
-            // Payment selector events
-            paymentBackBtn?.addEventListener('click', () => {
-                showOnlySection(cartSection);
-                switchView('cart');
-                if (viewToggleSection) viewToggleSection.hidden = false;
-                if (heroSection) heroSection.hidden = false;
-            });
-            paymentContinueBtn?.addEventListener('click', () => {
-                const useQris = paymentOptionQris?.checked;
-                if (useQris) goToQris();
-                else goToCrypto();
-            });
-
-            // QRIS events
-            qrisBackBtn?.addEventListener('click', () => {
-                goToPayment();
-            });
-            qrisCompleteBtn?.addEventListener('click', (ev) => {
-                // Require pickup selection before proceeding
-                if (typeof requirePickupOrToast === 'function' && !requirePickupOrToast('qris')) {
-                    ev.preventDefault();
-                    ev.stopImmediatePropagation();
-                    return;
-                }
-                // Guide user to upload proof
-                if (qrisUploadWrap) {
-                    qrisUploadWrap.hidden = false;
-                    qrisUploadWrap.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                } else {
-                    toast('Please upload payment proof.');
-                }
-            });
-            qrisProofInput?.addEventListener('change', () => {
-                const file = qrisProofInput.files && qrisProofInput.files[0];
-                if (!file) return;
-                const url = URL.createObjectURL(file);
-                if (qrisProofEmpty) qrisProofEmpty.classList.add('hidden');
-                if (qrisProofPreview) {
-                    qrisProofPreview.src = url;
-                    qrisProofPreview.classList.remove('hidden');
-                }
-            });
-            qrisUploadBtn?.addEventListener('click', () => {
-                toast('QRIS proof submitted.');
-            });
-
-            // Crypto events
-            cryptoBackBtn?.addEventListener('click', () => {
-                goToPayment();
-            });
-            cryptoConfirmBtn?.addEventListener('click', (ev) => {
-                // Require pickup selection before showing upload
-                if (typeof requirePickupOrToast === 'function' && !requirePickupOrToast('crypto')) {
-                    ev.preventDefault();
-                    ev.stopImmediatePropagation();
-                    return;
-                }
-                if (cryptoUploadWrap) {
-                    cryptoUploadWrap.hidden = false;
-                    cryptoUploadWrap.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                }
-                toast('Please upload crypto transfer proof.');
-            });
-            cryptoProofInput?.addEventListener('change', () => {
-                const file = cryptoProofInput.files && cryptoProofInput.files[0];
-                if (!file) return;
-                const url = URL.createObjectURL(file);
-                if (cryptoProofEmpty) cryptoProofEmpty.classList.add('hidden');
-                if (cryptoProofPreview) {
-                    cryptoProofPreview.src = url;
-                    cryptoProofPreview.classList.remove('hidden');
-                }
-            });
-            cryptoUploadBtn?.addEventListener('click', () => {
-                toast('Crypto proof submitted.');
-            });
-            cryptoCompleteBtn?.addEventListener('click', () => {
-                if (cryptoBanner) {
-                    cryptoBanner.hidden = false;
-                    cryptoBanner.textContent = 'On-chain completion is not yet implemented in this demo.';
-                }
-                toast('On-chain completion is a placeholder.');
-            });
-            async function doCopyAddress() {
-                const full = cryptoAddressInput?.getAttribute('data-full') || cryptoAddressInput?.value ||
-                    '';
-                try {
-                    await navigator.clipboard.writeText(full);
-                    if (typeof notyf !== 'undefined') {
-                        notyf.success('Address copied to clipboard');
-                    } else {
-                        toast('Address copied.');
-                    }
-                } catch {
-                    // fallback
-                    try {
-                        const tmp = document.createElement('textarea');
-                        tmp.value = full;
-                        document.body.appendChild(tmp);
-                        tmp.select();
-                        document.execCommand('copy');
-                        document.body.removeChild(tmp);
-                        if (typeof notyf !== 'undefined') {
-                            notyf.success('Address copied to clipboard');
-                        } else {
-                            toast('Address copied.');
-                        }
-                    } catch {
-                        if (typeof notyf !== 'undefined') {
-                            notyf.error('Failed to copy address');
-                        } else {
-                            toast('Failed to copy address.');
-                        }
-                    }
-                }
-            }
-            copyAddressBtn?.addEventListener('click', doCopyAddress);
-            addressDisplay?.addEventListener('click', doCopyAddress);
-
-            async function getRates(from = "IDR", to, amount) {
-                const res = await fetch(
-                    `/api/v1/price-conversion?from=${from}&to=${to}&amount=${amount}`
-                )
-                if (!res.ok) {
-                    return null
-                }
-                const json = await res.json()
-                const {
-                    data,
-                    status
-                } = json
-                if (status.error_message) {
-                    return null
-                }
-                return {
-                    price: data[0].quote[to].price,
-                    lastUpdated: data[0].quote[to].last_updated
-                }
-            }
-
-            function getSelectedCrypto() {
-                if (cryptoChoiceEth?.checked) return 'ETH';
-                if (cryptoChoiceUsdt?.checked) return 'USDT';
-                if (cryptoChoiceUsdc?.checked) return 'USDC';
-                return 'ETH';
-            }
-
-            async function renderCryptoBox() {
-                const totalIdr = getCartTotal();
-                const sel = getSelectedCrypto();
-                if (networkPill) networkPill.textContent = 'Arbitrum One';
-                if (cryptoNetworkEl) cryptoNetworkEl.textContent = 'Arbitrum One';
-                if (cryptoAssetLogo) {
-                    cryptoAssetLogo.src = "";
-                    cryptoAssetLogo.alt = "";
-                }
-                cryptoAmountEl.textContent = `fetching...`;
-                if (sel === 'ETH') {
-                    const rates = await getRates("IDR", "ETH", totalIdr)
-                    const price = rates?.price ?? 0
-                    cryptoAmountEl.textContent = `${price.toFixed(6)} ETH`;
-                    if (cryptoAssetLogo) {
-                        cryptoAssetLogo.src = '/images/ethereum-logo.png';
-                        cryptoAssetLogo.alt = 'ETH';
-                    }
-                } else {
-                    const rates = await getRates("IDR", sel, totalIdr)
-                    const price = rates?.price ?? 0
-                    cryptoAmountEl.textContent = `${price.toFixed(2)} ${sel}`;
-                    if (cryptoAssetLogo) {
-                        cryptoAssetLogo.src = sel === 'USDT' ? '/images/usdt-logo.png' : '/images/usdc-logo.png';
-                        cryptoAssetLogo.alt = sel;
-                    }
-                }
-                // Update guide currency labels
-                document.querySelectorAll('.guideSymbol').forEach((el) => {
-                    el.textContent = sel;
-                });
-                const guideTitle = document.getElementById('guideSymbol');
-                if (guideTitle) guideTitle.textContent = sel;
-            }
-
-            // selection handlers
-            [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].forEach((el) => {
-                el?.addEventListener('change', renderCryptoBox);
-                // style selected pill
-                el?.parentElement?.addEventListener('click', () => {
-                    const labels = [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].map(i => i
-                        ?.parentElement).filter(Boolean);
-                    labels.forEach(label => {
-                        const input = label.querySelector('input[type="radio"]');
-                        const checked = input && input.checked;
-                        label.className =
-                            'inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border text-sm cursor-pointer transition w-full ' +
-                            (checked ?
-                                'border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]' :
-                                'border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50');
-                    });
-                });
-            });
-            // Initialize selection styles and the amount box (USDT default)
-            (function initCryptoChoiceUI() {
-                const labels = [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].map(i => i
-                    ?.parentElement).filter(Boolean);
-                labels.forEach(label => {
-                    const input = label.querySelector('input[type="radio"]');
-                    const checked = input && input.checked;
-                    label.className =
-                        'inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border text-sm cursor-pointer transition w-full ' +
-                        (checked ?
-                            'border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]' :
-                            'border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50');
-                });
-                renderCryptoBox();
-            })();
-            // Toggle guide visibility
-            const guideToggleBtn = document.getElementById('cryptoGuideToggle');
-            const guideBody = document.getElementById('cryptoGuideBody');
-            guideToggleBtn?.addEventListener('click', () => {
-                if (!guideBody) return;
-                const isHidden = guideBody.hasAttribute('hidden');
-                if (isHidden) {
-                    guideBody.removeAttribute('hidden');
-                    guideToggleBtn.textContent = 'Hide guide';
-                } else {
-                    guideBody.setAttribute('hidden', '');
-                    guideToggleBtn.textContent = 'Show guide';
-                }
-            });
-
-            /* ============================
-                 Pickup Time Selector (QRIS & Crypto)
-              ============================= */
-            const pickupQrisContainer = document.getElementById('pickupQris');
-            const pickupCryptoContainer = document.getElementById('pickupCrypto');
-
-            let selectedPickupQris = null;
-            let selectedPickupCrypto = null;
-
-            function makePickupSlots() {
-                // simplified: only "now" or custom time
-                return ['now', 'custom'];
-            }
-
-            function renderPickup(containerEl, groupName, onChange) {
-                if (!containerEl) return;
-                containerEl.innerHTML = '';
-
-                const wrap = document.createElement('div');
-                wrap.className = 'bg-white border border-[#E0DEDB] rounded-xl p-4';
-
-                const title = document.createElement('div');
-                title.className = 'text-sm font-medium text-[#37322F] mb-2';
-                title.textContent = 'Choose pickup time';
-                wrap.appendChild(title);
-
-                const grid = document.createElement('div');
-                grid.className = 'flex flex-wrap gap-2 items-center';
-
-                function styleChip(labelEl, checked) {
-                    labelEl.className =
-                        'inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition ' +
-                        (checked ?
-                            'border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]' :
-                            'border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50');
-                }
-
-                // NOW chip
-                const nowLabel = document.createElement('label');
-                styleChip(nowLabel, true);
-                const nowInput = document.createElement('input');
-                nowInput.type = 'radio';
-                nowInput.name = groupName;
-                nowInput.value = 'now';
-                nowInput.className = 'sr-only';
-                const nowText = document.createElement('span');
-                nowText.className = 'select-none';
-                nowText.textContent = 'Now';
-                nowLabel.appendChild(nowInput);
-                nowLabel.appendChild(nowText);
-                grid.appendChild(nowLabel);
-
-                // CUSTOM chip with time input
-                const customLabel = document.createElement('label');
-                styleChip(customLabel, false);
-                customLabel.style.display = 'inline-flex';
-                const customInput = document.createElement('input');
-                customInput.type = 'radio';
-                customInput.name = groupName;
-                customInput.value = 'custom';
-                customInput.className = 'sr-only';
-                const customText = document.createElement('span');
-                customText.className = 'select-none';
-                customText.textContent = 'At time';
-                const timeField = document.createElement('input');
-                timeField.type = 'time';
-                timeField.className =
-                    'ml-2 h-8 rounded-md border border-[#E0DEDB] px-2 text-sm text-[#37322F] bg-white disabled:opacity-50';
-                timeField.disabled = true;
-
-                customLabel.appendChild(customInput);
-                customLabel.appendChild(customText);
-                customLabel.appendChild(timeField);
-                grid.appendChild(customLabel);
-
-                // Behavior
-                function selectNow() {
-                    nowInput.checked = true;
-                    customInput.checked = false;
-                    timeField.disabled = true;
-                    timeField.value = '';
-                    styleChip(nowLabel, true);
-                    styleChip(customLabel, false);
-                    onChange('now');
-                }
-
-                function selectCustom() {
-                    nowInput.checked = false;
-                    customInput.checked = true;
-                    timeField.disabled = false;
-                    timeField.focus();
-                    styleChip(nowLabel, false);
-                    styleChip(customLabel, true);
-                    onChange(timeField.value || null);
-                }
-
-                nowInput.addEventListener('change', selectNow);
-                customInput.addEventListener('change', selectCustom);
-                timeField.addEventListener('change', () => {
-                    if (!customInput.checked) customInput.checked = true;
-                    selectCustom();
-                });
-
-                // Default to NOW
-                nowInput.checked = true;
-                onChange('now');
-
-                wrap.appendChild(grid);
-
-                const hint = document.createElement('div');
-                hint.className = 'text-xs text-[#605A57] mt-2';
-                hint.textContent = '"Now" is for immediate pickup on the same day.';
-                wrap.appendChild(hint);
-
-                containerEl.appendChild(wrap);
-            }
-
-            function ensurePickupRenderedFor(panel) {
-                if (panel === 'qris' && pickupQrisContainer && !pickupQrisContainer.dataset.rendered) {
-                    renderPickup(pickupQrisContainer, 'pickup_qris', (val) => {
-                        selectedPickupQris = val;
-                    });
-                    pickupQrisContainer.dataset.rendered = '1';
-                }
-                if (panel === 'crypto' && pickupCryptoContainer && !pickupCryptoContainer.dataset.rendered) {
-                    renderPickup(pickupCryptoContainer, 'pickup_crypto', (val) => {
-                        selectedPickupCrypto = val;
-                    });
-                    pickupCryptoContainer.dataset.rendered = '1';
-                }
-            }
-
-            function requirePickupOrToast(type) {
-                const val = (type === 'qris') ? selectedPickupQris : selectedPickupCrypto;
-                if (!val) {
-                    toast('Please choose a pickup time first');
-                    return false;
-                }
-                return true;
-            }
-
-            // Note: ensure pickup sections are rendered when entering the panels via our navigation
-
-            // Init
-            load();
-            renderAll();
-            switchView('products');
-        })();
-    </script>
+    @push('scripts')
+        @vite('resources/js/order.js')
+    @endpush
 </x-layout.app>
