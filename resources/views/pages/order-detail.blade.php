@@ -1,4 +1,5 @@
 @php
+    use Illuminate\Support\Str;
     $formatCurrency = fn(int $value) => number_format($value, 0, ',', '.');
     $truncateHash = fn(?string $hash) => $hash && strlen($hash) > 18
         ? substr($hash, 0, 10) . '…' . substr($hash, -6)
@@ -205,7 +206,13 @@
                             </div>
                         @endif
                         @if ($order->payment_proof)
-                            <a href="{{ $order->payment_proof }}" target="_blank"
+                            @php
+                                $paymentProofUrl = $order->payment_proof;
+                                if ($paymentProofUrl && !Str::startsWith($paymentProofUrl, ['http://', 'https://', '//'])) {
+                                    $paymentProofUrl = asset($paymentProofUrl);
+                                }
+                            @endphp
+                            <a href="{{ $paymentProofUrl }}" target="_blank"
                                 class="inline-flex items-center gap-2 rounded-full border border-[#E0DEDB] px-4 py-2 text-sm font-medium text-[#37322F] hover:bg-[#F7F4F1]">
                                 <span>View payment proof</span>
                             </a>
