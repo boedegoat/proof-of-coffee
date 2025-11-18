@@ -724,12 +724,14 @@
             cryptoAssetLogo.src = "";
             cryptoAssetLogo.alt = "";
         }
+        cryptoAssetLogo.style.display = "none";
         cryptoAmountEl.textContent = `fetching...`;
         if (sel === "ETH") {
             const rates = await getRates("IDR", "ETH", totalIdr);
             const price = rates?.price ?? 0;
             cryptoAmountEl.textContent = `${price.toFixed(6)} ETH`;
             if (cryptoAssetLogo) {
+                cryptoAssetLogo.style.display = "inline-block";
                 cryptoAssetLogo.src = "/images/ethereum-logo.png";
                 cryptoAssetLogo.alt = "ETH";
             }
@@ -738,6 +740,7 @@
             const price = rates?.price ?? 0;
             cryptoAmountEl.textContent = `${price.toFixed(2)} ${sel}`;
             if (cryptoAssetLogo) {
+                cryptoAssetLogo.style.display = "inline-block";
                 cryptoAssetLogo.src =
                     sel === "USDT"
                         ? "/images/usdt-logo.png"
