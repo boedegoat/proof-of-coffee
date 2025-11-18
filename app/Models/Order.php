@@ -18,6 +18,7 @@ class Order extends Model
         'payment_method',
         'transaction_hash',
         'poc_burn_tx_hash',
+        'poc_mint_tx_hash',
         'payment_proof',
         'crypto_asset',
         'network',

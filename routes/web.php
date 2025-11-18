@@ -6,6 +6,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TransferController;
 use App\Http\Controllers\BlockchainPageController;
+use App\Http\Controllers\AdminQueueController;
 use App\Services\BlockchainClient;
 use App\Support\PoCTokenFormatter;
 use Illuminate\Http\Request;
@@ -82,22 +83,9 @@ Route::middleware("auth")->group(function () {
     Route::post("/profile", [ProfileController::class, "update"])->name("profile.update");
     Route::get("/transfer", [TransferController::class, "show"])->name("transfer");
     Route::post("/transfer", [TransferController::class, "store"])->name("transfer.submit");
+    Route::get("/queue", [AdminQueueController::class, "index"])->name("queue");
+    Route::patch("/queue/{order}", [AdminQueueController::class, "update"])->name("queue.update");
     Route::post("/orders", [WebOrderController::class, "store"])->name("orders.store");
     Route::get("/order-history", [WebOrderController::class, "history"])->name("orders.history");
     Route::get("/orders/{order}", [WebOrderController::class, "show"])->name("orders.show");
 });
-
-
-Route::get("/queue", function () {
-    return view("pages.queue");
-})->name("queue");
-
-Route::post("/queue/advance", function (Request $request) {
-    // TODO: Update status order di database
-    return redirect()->route("queue")->with("status", "Order status updated");
-})->name("queue.advance");
-
-Route::post("/queue/reset", function (Request $request) {
-    // TODO: Reset status order ke Waiting di database
-    return redirect()->route("queue")->with("status", "Order status reset");
-})->name("queue.reset");

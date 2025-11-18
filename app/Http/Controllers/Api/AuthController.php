@@ -87,7 +87,7 @@ class AuthController extends Controller
 
         $targetRoute = ($user->name === 'guest' || empty($user->phone_number))
             ? 'welcome'
-            : 'orders.history';
+            : 'order';
 
         return redirect()
             ->route($targetRoute)

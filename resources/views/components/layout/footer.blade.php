@@ -31,7 +31,7 @@
                 </div>
 
                 {{-- GitHub --}}
-                <div class="w-6 h-6 relative overflow-hidden">
+                {{-- <div class="w-6 h-6 relative overflow-hidden">
                     <a href="#" target="_blank"
                         class="group w-6 h-6 left-0 top-0 absolute flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="group-hover:stroke-[rgba(73,66,61,0.90)]"
@@ -43,7 +43,7 @@
                             <path d="M9 18c-4.51 2-5-2-7-2" />
                         </svg>
                     </a>
-                </div>
+                </div> --}}
 
                 {{-- Email --}}
                 <div class="flex gap-4">

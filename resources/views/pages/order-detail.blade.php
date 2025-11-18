@@ -24,9 +24,15 @@
                     <p class="text-sm text-[#6C625B]">Placed on {{ $placedAt }}</p>
                 </div>
                 <div class="flex items-center gap-3">
-                    <a href="{{ route('orders.history') }}"
-                        class="text-sm text-[#37322F] underline decoration-dotted hover:opacity-80">← Back to Order
-                        History</a>
+                    @if (request()->query('from') === 'queue')
+                        <a href="{{ route('queue') }}"
+                            class="text-sm text-[#37322F] underline decoration-dotted hover:opacity-80">← Back to
+                            Queue</a>
+                    @else
+                        <a href="{{ route('orders.history') }}"
+                            class="text-sm text-[#37322F] underline decoration-dotted hover:opacity-80">← Back to Order
+                            History</a>
+                    @endif
                 </div>
             </div>
 
@@ -186,6 +192,15 @@
                                 <a href="https://arbiscan.io/tx/{{ $order->poc_burn_tx_hash }}" target="_blank"
                                     class="text-[#2563EB] underline decoration-dotted break-all">
                                     {{ $truncateHash($order->poc_burn_tx_hash) }}
+                                </a>
+                            </div>
+                        @endif
+                        @if ($order->poc_mint_tx_hash)
+                            <div class="text-xs text-[#6C625B]">
+                                reward mint tx:
+                                <a href="https://arbiscan.io/tx/{{ $order->poc_mint_tx_hash }}" target="_blank"
+                                    class="text-[#2563EB] underline decoration-dotted break-all">
+                                    {{ $truncateHash($order->poc_mint_tx_hash) }}
                                 </a>
                             </div>
                         @endif
