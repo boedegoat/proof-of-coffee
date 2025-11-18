@@ -1,5 +1,5 @@
 # Stage 0 - build frontend assets
-FROM node:18-alpine AS frontend
+FROM node:24-alpine AS frontend
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
