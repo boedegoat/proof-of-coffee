@@ -32,8 +32,6 @@ class WelcomeController extends Controller
         $user->fill($validated);
         $user->save();
 
-        return redirect()->route('orders.history')->with('status', 'Profile updated');
+        return redirect()->route('order')->with('status', 'Profile updated');
     }
 }
-
-
