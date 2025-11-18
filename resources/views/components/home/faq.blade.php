@@ -66,11 +66,11 @@
                         },
                         {
                             question: 'How do I start earning blockchain rewards?',
-                            answer: "Simply make a purchase and you'll automatically start earning tokens! Create an account with us to track your rewards, collect NFT vouchers, and redeem them for discounts on future orders. The more you visit, the more you earn!",
+                            answer: "Checkout any order and you'll automatically earn PoC tokens once the payment is completed. You receive 10% of whatever you pay in QRIS or crypto. PoC tokens you spend toward that order won't generate additional rewards.",
                         },
                         {
                             question: 'What payment methods can I use?',
-                            answer: 'You can use QRIS or crypto stablecoins (USDC, USDT)',
+                            answer: 'QRIS, stablecoins (USDT/USDC) or ETH via your exchange or own managed wallet. All crypto payments run on Arbitrum One so fees stay low.',
                         },
                     ],
                     toggleItem(index) {

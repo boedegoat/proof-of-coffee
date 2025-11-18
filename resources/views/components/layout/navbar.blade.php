@@ -83,7 +83,7 @@
                                     <img src="{{ asset('images/poc-token.png') }}" alt="PoC token"
                                         class="h-7 w-7 object-contain" loading="lazy" />
                                 </div>
-                                <div class="flex flex-col">
+                                <div class="flex flex-col flex-1">
                                     <span class="text-[11px] uppercase tracking-[0.08em] text-[#8C7C73]">PoC
                                         BALANCE</span>
                                     <span class="text-base font-semibold text-[#2F241E]">
@@ -91,6 +91,15 @@
                                         <span class="text-[11px] font-medium text-[#8C7C73]">PoC</span>
                                     </span>
                                 </div>
+                                <a href="{{ route('transfer') }}" aria-label="Transfer PoC tokens"
+                                    class="h-8 w-8 flex items-center justify-center rounded-full border border-[#E0DEDB] text-[#8C7C73] hover:bg-[#F7F4F1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F]">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                                        aria-hidden="true">
+                                        <path d="M5 8h14l-3-3" />
+                                        <path d="M19 16H5l3 3" />
+                                    </svg>
+                                </a>
                             </div>
                         </div>
 

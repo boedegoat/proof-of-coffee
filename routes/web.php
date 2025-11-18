@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\OrderController as WebOrderController;
+use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\ProfileController;
 use App\Services\BlockchainClient;
 use App\Support\PoCTokenFormatter;
 use Illuminate\Http\Request;
@@ -71,6 +73,10 @@ Route::get("/order", function () {
 })->middleware("auth")->name("order");
 
 Route::middleware("auth")->group(function () {
+    Route::get("/welcome", [WelcomeController::class, "index"])->name("welcome");
+    Route::post("/welcome", [WelcomeController::class, "store"])->name("welcome.store");
+    Route::get("/profile", [ProfileController::class, "edit"])->name("profile.edit");
+    Route::post("/profile", [ProfileController::class, "update"])->name("profile.update");
     Route::post("/orders", [WebOrderController::class, "store"])->name("orders.store");
     Route::get("/order-history", [WebOrderController::class, "history"])->name("orders.history");
     Route::get("/orders/{order}", [WebOrderController::class, "show"])->name("orders.show");

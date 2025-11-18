@@ -78,10 +78,19 @@ class AuthController extends Controller
             ],
         );
 
+        if (! $user->wallet_address) {
+            $user->wallet_address = $walletAddress;
+            $user->save();
+        }
+
         Auth::login($user, true);
 
+        $targetRoute = ($user->name === 'guest' || empty($user->phone_number))
+            ? 'welcome'
+            : 'orders.history';
+
         return redirect()
-            ->route("order")
+            ->route($targetRoute)
             ->cookie(
                 "wallet_token",
                 $walletToken,

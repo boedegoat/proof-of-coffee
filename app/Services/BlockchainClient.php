@@ -74,15 +74,15 @@ class BlockchainClient
 
     public function createWallet(string $accessToken)
     {
-        $req = [];
-
         $client = Http::baseUrl($this->baseUrl)
             ->withToken($accessToken)
             ->withHeader("x-client-secret", $this->clientSecret)
             ->timeout(20)
             ->retry(3, 250);
 
-        $res = $client->post("/account/create", $req);
+        $res = $client->send("POST", "/account/create", [
+            "json" => new \stdClass(),
+        ]);
         $res->throw();
         return $res->json("data");
     }

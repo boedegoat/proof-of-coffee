@@ -41,13 +41,8 @@ class Navbar extends Component
         if ($user) {
             $this->menuLinks = [
                 [
-                    "label" => "Transfer Points",
-                    "href" => route("transfer"),
-                    "icon" => "transfer",
-                ],
-                [
                     "label" => "Profile",
-                    "href" => url("/profile"),
+                    "href" => route("profile.edit"),
                     "icon" => "profile",
                 ],
                 [
