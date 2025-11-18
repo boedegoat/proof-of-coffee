@@ -1,3 +1,11 @@
+# Stage 0 - build frontend assets
+FROM node:18-alpine AS frontend
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build   
+
 # Stage 1: Build environment and Composer dependencies
 FROM php:8.4-fpm AS builder
 
@@ -49,6 +57,7 @@ WORKDIR /var/www
 # first, to leverage Docker's layer caching mechanism.
 # -----------------------------------------------------------
 COPY . /var/www
+COPY --from=frontend /app/public/build /var/www/public/build
 
 # Install Composer and dependencies
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer \
