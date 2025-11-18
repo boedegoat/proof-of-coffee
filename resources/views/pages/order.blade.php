@@ -179,27 +179,32 @@
                 <h2 class="text-3xl font-semibold text-[#37322F] mb-1">Select Payment Method</h2>
                 <p class="text-sm text-[#605A57] mb-6">Choose how you would like to pay for your order</p>
 
-                <div class="pay-methods mb-6">
-                    <label class="pay-option flex items-center gap-2">
-                        <input id="paymentOptionQris" type="radio" name="payment" value="qris" checked>
-                        <div class="pay-icon">
-                            <img src="/images/qris-logo.png" alt='qris-logo' class="h-[120px] object-contain" />
+                <div class="pay-methods grid gap-3 mb-6">
+                    <label data-pay-card="qris"
+                        class="cursor-pointer rounded-xl border border-[#E0DEDB] bg-white hover:bg-gray-50 p-4 flex items-center gap-3 transition">
+                        <input id="paymentOptionQris" type="radio" name="payment" value="qris" class="sr-only"
+                            checked>
+                        <div
+                            class="w-20 h-12 flex items-center justify-center bg-white rounded-md border border-[#E0DEDB] overflow-hidden">
+                            <img src="/images/qris-logo.png" alt="QRIS" class="h-10 object-contain">
                         </div>
-                        <div>
-                            <div class="pay-title font-semibold">QRIS</div>
-                            <div class="pay-sub">Bayar instan dengan e-wallet</div>
+                        <div class="flex-1">
+                            <div class="text-base font-semibold text-[#37322F]">QRIS</div>
+                            <div class="text-sm text-[#605A57]">Pay with QR Code</div>
                         </div>
                     </label>
 
-                    <label class="pay-option flex items-center gap-2">
-                        <input id="paymentOptionCrypto" type="radio" name="payment" value="crypto">
-                        <div class="pay-icon">
-                            <img src="/images/ethereum-logo.png" alt='ethereum-logo'
-                                class="h-[80px] object-contain" />
+                    <label data-pay-card="crypto"
+                        class="cursor-pointer rounded-xl border border-[#E0DEDB] bg-white hover:bg-gray-50 p-4 flex items-center gap-3 transition">
+                        <input id="paymentOptionCrypto" type="radio" name="payment" value="crypto"
+                            class="sr-only">
+                        <div
+                            class="w-20 h-12 flex items-center justify-center bg-white rounded-md border border-[#E0DEDB] overflow-hidden">
+                            <img src="/images/ethereum-logo.png" alt="Crypto" class="h-8 object-contain">
                         </div>
-                        <div>
-                            <div class="pay-title font-semibold">Crypto</div>
-                            <div class="pay-sub">Bayar dengan aset kripto (ETH, USDT, USDC)</div>
+                        <div class="flex-1">
+                            <div class="text-base font-semibold text-[#37322F]">Crypto</div>
+                            <div class="text-sm text-[#605A57]">Pay with supported cryptocurrencies</div>
                         </div>
                     </label>
                 </div>
@@ -225,7 +230,7 @@
      QRIS SCREEN (NEW)
 ============================= --}}
     <section id="qrisSection" hidden class="px-6 py-12">
-        <div class="max-w-md mx-auto px-6">
+        <div class="max-w-md mx-auto">
             <button id="qrisBackBtn" class="text-sm text-[#605A57] mb-6 hover:underline">← Back to
                 Payment</button>
 
@@ -248,7 +253,7 @@
                     (screenshot) untuk verifikasi.
                 </div>
 
-                <div id="pickupQris" class="mt-4"></div>
+                <div id="pickupQris" class="mt-4 text-left"></div>
 
                 <div id="qrisUploadWrap" class="mt-6">
                     <div class="payment-card">
@@ -262,11 +267,6 @@
                             <img id="qrisProofPreview" src="" alt="Payment proof"
                                 class="mx-auto max-h-[360px] rounded-lg hidden">
                         </label>
-
-                        {{-- <div class="payment-actions mt-4">
-                            <button id="qrisUploadBtn" class="btn btn-primary py-3.5">Submit Payment
-                                Proof</button>
-                        </div> --}}
                     </div>
                 </div>
 
@@ -289,77 +289,156 @@
             <div class="payment-card">
                 <h2 class="text-3xl font-semibold text-[#37322F] mb-4">Crypto Payment</h2>
 
-                <div class="flow-steps">
-                    <div class="flow-step is-active">OFFCHAIN: convert</div>
-                    <span class="flow-arrow">→</span>
-                    <div class="flow-step">ONCHAIN: call contract</div>
-                </div>
-
-                <div class="asset-wrap">
-                    <div class="asset-row">
-                        <label class="asset-chip">
-                            <input id="assetOptionEth" type="radio" name="cryptoAsset" value="ETH" checked>
-                            <span>ETH</span>
+                <div class="mb-4">
+                    <div class="text-sm text-[#605A57] mb-2 font-semibold">Pay with</div>
+                    <div class="flex flex-col gap-3">
+                        <label
+                            class="inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border border-[#E0DEDB] bg-white hover:bg-gray-50 cursor-pointer w-full">
+                            <input id="cryptoChoiceUsdt" type="radio" name="cryptoAssetChoice" value="USDT"
+                                class="sr-only" checked>
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-7 h-7 rounded-md bg-white border border-[#E0DEDB] overflow-hidden flex items-center justify-center">
+                                    <img src="/images/usdt-logo.png" alt="USDT" class="h-5 object-contain">
+                                </div>
+                                <span class="text-sm font-semibold text-[#37322F] select-none">USDT</span>
+                            </div>
+                            <div class="text-xs text-[#605A57]">Pay with Tether (USDT) stablecoin</div>
+                        </label>
+                        <label
+                            class="inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border border-[#E0DEDB] bg-white hover:bg-gray-50 cursor-pointer w-full">
+                            <input id="cryptoChoiceUsdc" type="radio" name="cryptoAssetChoice" value="USDC"
+                                class="sr-only">
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-7 h-7 rounded-md bg-white border border-[#E0DEDB] overflow-hidden flex items-center justify-center">
+                                    <img src="/images/usdc-logo.png" alt="USDC" class="h-5 object-contain">
+                                </div>
+                                <span class="text-sm font-semibold text-[#37322F] select-none">USDC</span>
+                            </div>
+                            <div class="text-xs text-[#605A57]">Pay with USD Coin (USDC) stablecoin</div>
+                        </label>
+                        <label
+                            class="inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border border-[#E0DEDB] bg-white hover:bg-gray-50 cursor-pointer w-full">
+                            <input id="cryptoChoiceEth" type="radio" name="cryptoAssetChoice" value="ETH"
+                                class="sr-only">
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="w-7 h-7 rounded-md bg-white border border-[#E0DEDB] overflow-hidden flex items-center justify-center">
+                                    <img src="/images/ethereum-logo.png" alt="ETH" class="h-5 object-contain">
+                                </div>
+                                <span class="text-sm font-semibold text-[#37322F] select-none">ETH</span>
+                            </div>
+                            <div class="text-xs text-[#605A57]">Pay with Ethereum Native Coin</div>
                         </label>
                     </div>
-                    <select id="tokenSymbolSelect" class="token-select">
-                        <option value="USDT">USDT</option>
-                        <option value="USDC">USDC</option>
-                    </select>
                 </div>
 
-                <div class="asset-row" style="margin-top:8px">
-                    <label class="asset-chip">
-                        <input id="assetOptionToken" type="radio" name="cryptoAsset" value="TOKEN">
-                        <span>ERC-20 (USDT/USDC)</span>
-                    </label>
-                </div>
-
-                <div class="rate-line">
-                    <span id="rateEthTag" class="rate-tag">1 ETH ≈ Rp —</span>
-                    <span id="rateUsdTag" class="rate-tag">1 USD ≈ Rp —</span>
-                    <button id="rateRefreshBtn" type="button"
-                        class="btn btn-outline btn-sm rate-refresh">Refresh</button>
-                </div>
-
-                <div class="est-line">
-                    <span class="est-label">Network</span>
-                    <span id="networkPill" class="network-pill">Ethereum (ERC-20)</span>
-                </div>
+                <!-- simplified: rates control removed -->
 
                 <div class="bg-white border border-[#E0DEDB] rounded-xl p-4 flex items-start justify-between mb-4">
                     <div>
                         <div class="pay-row"><span class="pay-label">Network:</span></div>
                         <div class="pay-row"><span class="pay-label">Amount:</span></div>
-                        <div class="pay-row"><span class="pay-label">USD Value:</span></div>
                     </div>
                     <div class="text-right">
-                        <div id="cryptoNetwork" class="pay-label font-semibold">Ethereum (ERC-20)</div>
-                        <div id="cryptoAmount" class="font-semibold text-[#37322F]">—</div>
-                        <div id="cryptoUsd" class="text-sm text-[#605A57]">—</div>
+                        <div class="flex items-center justify-end gap-2">
+                            <img src="/images/arbitrum-logo.png" alt="Arbitrum One" class="h-5 w-5 rounded-full">
+                            <div id="cryptoNetwork" class="pay-label font-semibold">Arbitrum One</div>
+                        </div>
+                        <div class="flex items-center justify-end gap-2">
+                            <img id="cryptoAssetLogo" src="/images/usdt-logo.png" alt="Asset"
+                                class="h-5 w-5 rounded-full">
+                            <div id="cryptoAmount" class="font-semibold text-[#37322F]">—</div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="mb-4">
-                    <label for="cryptoAddressInput" class="block text-sm text-[#37322F] font-medium mb-2">Send
-                        Payment To:</label>
-                    <div class="flex gap-2">
-                        <input id="cryptoAddressInput" type="text" class="readonly-input"
-                            value="{{ env('POC_VAULT_ADDRESS') }}">
-                        <button id="copyAddressBtn" type="button" class="btn btn-outline btn-sm">Copy</button>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="cryptoAddressInput" class="block text-sm text-[#37322F] font-semibold">Send to
+                            this address using Arbitrum One network</label>
                     </div>
+                    @php
+                        $vault = env('POC_VAULT_ADDRESS', '');
+                        $vaultShort = $vault !== '' ? substr($vault, 0, 6) . '...' . substr($vault, -4) : '';
+                    @endphp
+                    <div class="flex gap-2">
+                        <input id="cryptoAddressInput" type="hidden" value="{{ $vaultShort }}"
+                            data-full="{{ $vault }}">
+                        <div id="addressDisplay"
+                            class="flex-1 rounded-xl border border-[#E0DEDB] bg-[#F9FAFB] px-4 py-3 flex items-center justify-between cursor-pointer group">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span
+                                    class="font-mono text-[#111827] font-medium tracking-tight">{{ $vaultShort ?: '—' }}</span>
+                            </div>
+                            <span
+                                class="text-sm text-[#6B7280] underline decoration-dotted group-hover:text-[#37322F]">
+                                click to copy address
+                            </span>
+                        </div>
+                    </div>
+                    <a href="https://arbiscan.io/address/0xFa517273B5d094B8692567855D139C75fac1D235" target="_blank"
+                        class="inline-block mt-2 text-indigo-600 hover:text-indigo-700 underline text-sm">view address
+                        on
+                        blockchain explorer</a>
                 </div>
 
                 <div id="cryptoBanner" class="banner banner-info" hidden></div>
 
-                <div class="note note-warn mt-4 mb-6">
-                    ⚠️ Mohon cek kembali alamat wallet sebelum mengirim pembayaran.
+                <div class="mt-4 mb-6 text-sm bg-yellow-100 text-yellow-800 p-2 rounded-lg border border-yellow-300">
+                    ⚠️ Make sure you send to the correct address on the Arbitrum One network. Sending to a wrong
+                    address/network can result in loss of funds.
                 </div>
+
+                <div id="cryptoGuide" class="mb-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-[#37322F]">How to pay with <span
+                                id="guideSymbol">USDT</span></h3>
+                        <button id="cryptoGuideToggle" type="button"
+                            class="text-sm text-[#37322F] underline decoration-dotted hover:opacity-80">Show
+                            guide</button>
+                    </div>
+                    <div id="cryptoGuideBody" class="grid gap-3" hidden>
+                        <div class="rounded-xl border border-[#E0DEDB] bg-white p-4">
+                            <div class="text-xs font-semibold text-[#37322F] mb-2">If paying via Exchange (Indodax,
+                                Pintu, Pluang, etc.)</div>
+                            <ol class="list-decimal pl-5 text-sm text-[#605A57] space-y-1">
+                                <li>Open your exchange app and go to Send/Transfer.</li>
+                                <li>Select the asset <span class="guideSymbol">USDT</span> and network Arbitrum One
+                                    (ARB).</li>
+                                <li>Paste the address above, double‑check it carefully.</li>
+                                <li>Enter the amount shown in “Amount” in <span class="guideSymbol">USDT</span>.</li>
+                                <li>Confirm the withdrawal and wait for on‑chain confirmation.</li>
+                                <li>Upload your payment proof (screenshot/receipt) below, then click “I have made the
+                                    payment”.</li>
+                            </ol>
+                        </div>
+                        <div class="rounded-xl border border-[#E0DEDB] bg-white p-4">
+                            <div class="text-xs font-semibold text-[#37322F] mb-2">If paying via Wallet (MetaMask,
+                                Rabby, etc.)</div>
+                            <ol class="list-decimal pl-5 text-sm text-[#605A57] space-y-1">
+                                <li>Open your wallet and switch network to Arbitrum One.</li>
+                                <li>If needed, add/bridge <span class="guideSymbol">USDT</span> to Arbitrum One.
+                                </li>
+                                <li>Click “Send/Transfer”, paste the address above and verify it.</li>
+                                <li>Set the amount to the exact “Amount” shown in <span
+                                        class="guideSymbol">USDT</span>/ETH.</li>
+                                <li>Confirm the transaction and wait for it to be confirmed.</li>
+                                <li>Upload your payment proof (screenshot/tx hash) below, then click “I have made the
+                                    payment”.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+
 
                 <div id="pickupCrypto" class="mt-4"></div>
 
                 {{-- Upload bukti pembayaran untuk CRYPTO --}}
-                <div id="cryptoUploadWrap" hidden class="mt-6">
+                <div id="cryptoUploadWrap" class="mt-6">
                     <div class="payment-card">
                         <h3 class="text-xl font-semibold text-[#37322F] mb-3">Upload Bukti Pembayaran (Crypto)</h3>
 
@@ -371,19 +450,15 @@
                             <img id="cryptoProofPreview" src="" alt="Crypto payment proof"
                                 class="mx-auto max-h-[360px] rounded-lg hidden">
                         </label>
-
-                        <div class="payment-actions mt-4">
-                            <button id="cryptoUploadBtn" class="btn btn-primary py-3.5">Submit Payment
-                                Proof</button>
-                        </div>
                     </div>
                 </div>
 
                 <div class="payment-actions mt-4">
-                    <button id="cryptoConfirmBtn" class="btn btn-primary w-full py-3.5">I have Sent the
-                        Crypto</button>
-                    <button id="completePaymentBtn" class="btn btn-outline w-full py-3.5">Complete Payment
-                        (On-chain)</button>
+                    <button id="completePaymentBtn"
+                        class="rounded-full bg-[#37322F] text-[#FBFAF9] hover:opacity-90 w-full py-3 mb-2 mt-4">I have
+                        Made
+                        the
+                        Payment</button>
                 </div>
             </div>
         </div>
@@ -428,6 +503,27 @@
             const paymentOptionQris = document.getElementById('paymentOptionQris');
             const paymentOptionCrypto = document.getElementById('paymentOptionCrypto');
             const idrTotalPayEl = document.getElementById('idrTotalPay');
+            // Pretty pay-card selection
+            const payCardQris = paymentSection ? paymentSection.querySelector('label[data-pay-card="qris"]') : null;
+            const payCardCrypto = paymentSection ? paymentSection.querySelector('label[data-pay-card="crypto"]') : null;
+
+            function refreshPayCards() {
+                const isQris = !!paymentOptionQris?.checked;
+                const base =
+                    'cursor-pointer rounded-xl border p-4 flex items-center gap-3 transition ';
+                if (payCardQris) {
+                    payCardQris.className = base + (isQris ?
+                        'border-[#37322F] bg-[#FBFAF9] ring-1 ring-[#37322F]' :
+                        'border-[#E0DEDB] bg-white hover:bg-gray-50');
+                }
+                if (payCardCrypto) {
+                    payCardCrypto.className = base + (!isQris ?
+                        'border-[#37322F] bg-[#FBFAF9] ring-1 ring-[#37322F]' :
+                        'border-[#E0DEDB] bg-white hover:bg-gray-50');
+                }
+            }
+            paymentOptionQris?.addEventListener('change', refreshPayCards);
+            paymentOptionCrypto?.addEventListener('change', refreshPayCards);
 
             // QRIS
             const qrisSection = document.getElementById('qrisSection');
@@ -453,16 +549,18 @@
             // duplicate id, scope within crypto section
             const cryptoCompleteBtn = cryptoSection ? cryptoSection.querySelector('#completePaymentBtn') : null;
             const copyAddressBtn = document.getElementById('copyAddressBtn');
+            const addressDisplay = document.getElementById('addressDisplay');
             const cryptoAddressInput = document.getElementById('cryptoAddressInput');
             const cryptoBanner = document.getElementById('cryptoBanner');
             const cryptoNetworkEl = document.getElementById('cryptoNetwork');
             const cryptoAmountEl = document.getElementById('cryptoAmount');
             const cryptoUsdEl = document.getElementById('cryptoUsd');
+            const cryptoAssetLogo = document.getElementById('cryptoAssetLogo');
             const networkPill = document.getElementById('networkPill');
             const rateRefreshBtn = document.getElementById('rateRefreshBtn');
-            const assetOptionEth = document.getElementById('assetOptionEth');
-            const assetOptionToken = document.getElementById('assetOptionToken');
-            const tokenSymbolSelect = document.getElementById('tokenSymbolSelect');
+            const cryptoChoiceEth = document.getElementById('cryptoChoiceEth');
+            const cryptoChoiceUsdt = document.getElementById('cryptoChoiceUsdt');
+            const cryptoChoiceUsdc = document.getElementById('cryptoChoiceUsdc');
 
             // Utils
             const fmt = (v) => new Intl.NumberFormat('id-ID').format(Math.round(v || 0));
@@ -524,6 +622,7 @@
                 btnCart.classList.remove('is-active');
                 if (viewToggleSection) viewToggleSection.hidden = true;
                 if (heroSection) heroSection.hidden = true;
+                refreshPayCards && refreshPayCards();
                 window.scrollTo({
                     top: 0,
                     behavior: 'smooth'
@@ -534,6 +633,10 @@
                 const total = getCartTotal();
                 if (idrTotalQrisEl) idrTotalQrisEl.textContent = fmt(total);
                 showOnlySection(qrisSection);
+                // Render pickup time options for QRIS on first entry
+                if (typeof ensurePickupRenderedFor === 'function') {
+                    ensurePickupRenderedFor('qris');
+                }
                 window.scrollTo({
                     top: 0,
                     behavior: 'smooth'
@@ -543,9 +646,12 @@
             function goToCrypto() {
                 const total = getCartTotal();
                 // Keep simple placeholders for amount display
-                if (cryptoAmountEl) cryptoAmountEl.textContent = '—';
-                if (cryptoUsdEl) cryptoUsdEl.textContent = '—';
+                renderCryptoBox && renderCryptoBox();
                 showOnlySection(cryptoSection);
+                // Render pickup time options for Crypto on first entry
+                if (typeof ensurePickupRenderedFor === 'function') {
+                    ensurePickupRenderedFor('crypto');
+                }
                 window.scrollTo({
                     top: 0,
                     behavior: 'smooth'
@@ -695,6 +801,22 @@
                 }
             });
 
+            // Clear cart
+            clearBtn?.addEventListener('click', () => {
+                if (cart.length === 0) {
+                    toast('Cart is already empty');
+                    return;
+                }
+                if (confirm('Clear your cart?')) {
+                    cart = [];
+                    save();
+                    renderAll();
+                    // Return to products view for a clean state
+                    switchView('products');
+                    toast('Cart cleared');
+                }
+            });
+
             checkoutBtn.addEventListener('click', () => {
                 if (cart.length === 0) return;
                 goToPayment();
@@ -717,9 +839,23 @@
             qrisBackBtn?.addEventListener('click', () => {
                 goToPayment();
             });
-            qrisCompleteBtn?.addEventListener('click', () => {
-                // if (qrisUploadWrap) qrisUploadWrap.hidden = false;
-                toast('Please upload payment proof.');
+            qrisCompleteBtn?.addEventListener('click', (ev) => {
+                // Require pickup selection before proceeding
+                if (typeof requirePickupOrToast === 'function' && !requirePickupOrToast('qris')) {
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    return;
+                }
+                // Guide user to upload proof
+                if (qrisUploadWrap) {
+                    qrisUploadWrap.hidden = false;
+                    qrisUploadWrap.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                } else {
+                    toast('Please upload payment proof.');
+                }
             });
             qrisProofInput?.addEventListener('change', () => {
                 const file = qrisProofInput.files && qrisProofInput.files[0];
@@ -739,8 +875,20 @@
             cryptoBackBtn?.addEventListener('click', () => {
                 goToPayment();
             });
-            cryptoConfirmBtn?.addEventListener('click', () => {
-                if (cryptoUploadWrap) cryptoUploadWrap.hidden = false;
+            cryptoConfirmBtn?.addEventListener('click', (ev) => {
+                // Require pickup selection before showing upload
+                if (typeof requirePickupOrToast === 'function' && !requirePickupOrToast('crypto')) {
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    return;
+                }
+                if (cryptoUploadWrap) {
+                    cryptoUploadWrap.hidden = false;
+                    cryptoUploadWrap.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
                 toast('Please upload crypto transfer proof.');
             });
             cryptoProofInput?.addEventListener('change', () => {
@@ -763,33 +911,295 @@
                 }
                 toast('On-chain completion is a placeholder.');
             });
-            copyAddressBtn?.addEventListener('click', async () => {
+            async function doCopyAddress() {
+                const full = cryptoAddressInput?.getAttribute('data-full') || cryptoAddressInput?.value ||
+                    '';
                 try {
-                    await navigator.clipboard.writeText(cryptoAddressInput?.value || '');
-                    toast('Address copied.');
+                    await navigator.clipboard.writeText(full);
+                    if (typeof notyf !== 'undefined') {
+                        notyf.success('Address copied to clipboard');
+                    } else {
+                        toast('Address copied.');
+                    }
                 } catch {
-                    toast('Failed to copy address.');
-                }
-            });
-            rateRefreshBtn?.addEventListener('click', () => {
-                toast('Rates refreshed.');
-            });
-
-            function updateNetworkLabels() {
-                const isEth = assetOptionEth?.checked;
-                const token = tokenSymbolSelect?.value || 'USDT';
-                const networkName = 'Ethereum (ERC-20)';
-                if (networkPill) networkPill.textContent = networkName;
-                if (cryptoNetworkEl) cryptoNetworkEl.textContent = networkName;
-                if (isEth) {
-                    cryptoAmountEl && (cryptoAmountEl.textContent = '— ETH');
-                } else {
-                    cryptoAmountEl && (cryptoAmountEl.textContent = `— ${token}`);
+                    // fallback
+                    try {
+                        const tmp = document.createElement('textarea');
+                        tmp.value = full;
+                        document.body.appendChild(tmp);
+                        tmp.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(tmp);
+                        if (typeof notyf !== 'undefined') {
+                            notyf.success('Address copied to clipboard');
+                        } else {
+                            toast('Address copied.');
+                        }
+                    } catch {
+                        if (typeof notyf !== 'undefined') {
+                            notyf.error('Failed to copy address');
+                        } else {
+                            toast('Failed to copy address.');
+                        }
+                    }
                 }
             }
-            assetOptionEth?.addEventListener('change', updateNetworkLabels);
-            assetOptionToken?.addEventListener('change', updateNetworkLabels);
-            tokenSymbolSelect?.addEventListener('change', updateNetworkLabels);
+            copyAddressBtn?.addEventListener('click', doCopyAddress);
+            addressDisplay?.addEventListener('click', doCopyAddress);
+
+            async function getRates(from = "IDR", to, amount) {
+                const res = await fetch(
+                    `/api/v1/price-conversion?from=${from}&to=${to}&amount=${amount}`
+                )
+                if (!res.ok) {
+                    return null
+                }
+                const json = await res.json()
+                const {
+                    data,
+                    status
+                } = json
+                if (status.error_message) {
+                    return null
+                }
+                return {
+                    price: data[0].quote[to].price,
+                    lastUpdated: data[0].quote[to].last_updated
+                }
+            }
+
+            function getSelectedCrypto() {
+                if (cryptoChoiceEth?.checked) return 'ETH';
+                if (cryptoChoiceUsdt?.checked) return 'USDT';
+                if (cryptoChoiceUsdc?.checked) return 'USDC';
+                return 'ETH';
+            }
+
+            async function renderCryptoBox() {
+                const totalIdr = getCartTotal();
+                const sel = getSelectedCrypto();
+                if (networkPill) networkPill.textContent = 'Arbitrum One';
+                if (cryptoNetworkEl) cryptoNetworkEl.textContent = 'Arbitrum One';
+                if (cryptoAssetLogo) {
+                    cryptoAssetLogo.src = "";
+                    cryptoAssetLogo.alt = "";
+                }
+                cryptoAmountEl.textContent = `fetching...`;
+                if (sel === 'ETH') {
+                    const rates = await getRates("IDR", "ETH", totalIdr)
+                    const price = rates?.price ?? 0
+                    cryptoAmountEl.textContent = `${price.toFixed(6)} ETH`;
+                    if (cryptoAssetLogo) {
+                        cryptoAssetLogo.src = '/images/ethereum-logo.png';
+                        cryptoAssetLogo.alt = 'ETH';
+                    }
+                } else {
+                    const rates = await getRates("IDR", sel, totalIdr)
+                    const price = rates?.price ?? 0
+                    cryptoAmountEl.textContent = `${price.toFixed(2)} ${sel}`;
+                    if (cryptoAssetLogo) {
+                        cryptoAssetLogo.src = sel === 'USDT' ? '/images/usdt-logo.png' : '/images/usdc-logo.png';
+                        cryptoAssetLogo.alt = sel;
+                    }
+                }
+                // Update guide currency labels
+                document.querySelectorAll('.guideSymbol').forEach((el) => {
+                    el.textContent = sel;
+                });
+                const guideTitle = document.getElementById('guideSymbol');
+                if (guideTitle) guideTitle.textContent = sel;
+            }
+
+            // selection handlers
+            [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].forEach((el) => {
+                el?.addEventListener('change', renderCryptoBox);
+                // style selected pill
+                el?.parentElement?.addEventListener('click', () => {
+                    const labels = [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].map(i => i
+                        ?.parentElement).filter(Boolean);
+                    labels.forEach(label => {
+                        const input = label.querySelector('input[type="radio"]');
+                        const checked = input && input.checked;
+                        label.className =
+                            'inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border text-sm cursor-pointer transition w-full ' +
+                            (checked ?
+                                'border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]' :
+                                'border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50');
+                    });
+                });
+            });
+            // Initialize selection styles and the amount box (USDT default)
+            (function initCryptoChoiceUI() {
+                const labels = [cryptoChoiceEth, cryptoChoiceUsdt, cryptoChoiceUsdc].map(i => i
+                    ?.parentElement).filter(Boolean);
+                labels.forEach(label => {
+                    const input = label.querySelector('input[type="radio"]');
+                    const checked = input && input.checked;
+                    label.className =
+                        'inline-flex flex-col items-start gap-1.5 px-4 py-3 rounded-xl border text-sm cursor-pointer transition w-full ' +
+                        (checked ?
+                            'border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]' :
+                            'border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50');
+                });
+                renderCryptoBox();
+            })();
+            // Toggle guide visibility
+            const guideToggleBtn = document.getElementById('cryptoGuideToggle');
+            const guideBody = document.getElementById('cryptoGuideBody');
+            guideToggleBtn?.addEventListener('click', () => {
+                if (!guideBody) return;
+                const isHidden = guideBody.hasAttribute('hidden');
+                if (isHidden) {
+                    guideBody.removeAttribute('hidden');
+                    guideToggleBtn.textContent = 'Hide guide';
+                } else {
+                    guideBody.setAttribute('hidden', '');
+                    guideToggleBtn.textContent = 'Show guide';
+                }
+            });
+
+            /* ============================
+                 Pickup Time Selector (QRIS & Crypto)
+              ============================= */
+            const pickupQrisContainer = document.getElementById('pickupQris');
+            const pickupCryptoContainer = document.getElementById('pickupCrypto');
+
+            let selectedPickupQris = null;
+            let selectedPickupCrypto = null;
+
+            function makePickupSlots() {
+                // simplified: only "now" or custom time
+                return ['now', 'custom'];
+            }
+
+            function renderPickup(containerEl, groupName, onChange) {
+                if (!containerEl) return;
+                containerEl.innerHTML = '';
+
+                const wrap = document.createElement('div');
+                wrap.className = 'bg-white border border-[#E0DEDB] rounded-xl p-4';
+
+                const title = document.createElement('div');
+                title.className = 'text-sm font-medium text-[#37322F] mb-2';
+                title.textContent = 'Choose pickup time';
+                wrap.appendChild(title);
+
+                const grid = document.createElement('div');
+                grid.className = 'flex flex-wrap gap-2 items-center';
+
+                function styleChip(labelEl, checked) {
+                    labelEl.className =
+                        'inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-sm cursor-pointer transition ' +
+                        (checked ?
+                            'border-[#37322F] bg-[#FBFAF9] text-[#37322F] ring-1 ring-[#37322F]' :
+                            'border-[#E0DEDB] bg-white text-[#37322F] hover:bg-gray-50');
+                }
+
+                // NOW chip
+                const nowLabel = document.createElement('label');
+                styleChip(nowLabel, true);
+                const nowInput = document.createElement('input');
+                nowInput.type = 'radio';
+                nowInput.name = groupName;
+                nowInput.value = 'now';
+                nowInput.className = 'sr-only';
+                const nowText = document.createElement('span');
+                nowText.className = 'select-none';
+                nowText.textContent = 'Now';
+                nowLabel.appendChild(nowInput);
+                nowLabel.appendChild(nowText);
+                grid.appendChild(nowLabel);
+
+                // CUSTOM chip with time input
+                const customLabel = document.createElement('label');
+                styleChip(customLabel, false);
+                customLabel.style.display = 'inline-flex';
+                const customInput = document.createElement('input');
+                customInput.type = 'radio';
+                customInput.name = groupName;
+                customInput.value = 'custom';
+                customInput.className = 'sr-only';
+                const customText = document.createElement('span');
+                customText.className = 'select-none';
+                customText.textContent = 'At time';
+                const timeField = document.createElement('input');
+                timeField.type = 'time';
+                timeField.className =
+                    'ml-2 h-8 rounded-md border border-[#E0DEDB] px-2 text-sm text-[#37322F] bg-white disabled:opacity-50';
+                timeField.disabled = true;
+
+                customLabel.appendChild(customInput);
+                customLabel.appendChild(customText);
+                customLabel.appendChild(timeField);
+                grid.appendChild(customLabel);
+
+                // Behavior
+                function selectNow() {
+                    nowInput.checked = true;
+                    customInput.checked = false;
+                    timeField.disabled = true;
+                    timeField.value = '';
+                    styleChip(nowLabel, true);
+                    styleChip(customLabel, false);
+                    onChange('now');
+                }
+
+                function selectCustom() {
+                    nowInput.checked = false;
+                    customInput.checked = true;
+                    timeField.disabled = false;
+                    timeField.focus();
+                    styleChip(nowLabel, false);
+                    styleChip(customLabel, true);
+                    onChange(timeField.value || null);
+                }
+
+                nowInput.addEventListener('change', selectNow);
+                customInput.addEventListener('change', selectCustom);
+                timeField.addEventListener('change', () => {
+                    if (!customInput.checked) customInput.checked = true;
+                    selectCustom();
+                });
+
+                // Default to NOW
+                nowInput.checked = true;
+                onChange('now');
+
+                wrap.appendChild(grid);
+
+                const hint = document.createElement('div');
+                hint.className = 'text-xs text-[#605A57] mt-2';
+                hint.textContent = '"Now" is for immediate pickup on the same day.';
+                wrap.appendChild(hint);
+
+                containerEl.appendChild(wrap);
+            }
+
+            function ensurePickupRenderedFor(panel) {
+                if (panel === 'qris' && pickupQrisContainer && !pickupQrisContainer.dataset.rendered) {
+                    renderPickup(pickupQrisContainer, 'pickup_qris', (val) => {
+                        selectedPickupQris = val;
+                    });
+                    pickupQrisContainer.dataset.rendered = '1';
+                }
+                if (panel === 'crypto' && pickupCryptoContainer && !pickupCryptoContainer.dataset.rendered) {
+                    renderPickup(pickupCryptoContainer, 'pickup_crypto', (val) => {
+                        selectedPickupCrypto = val;
+                    });
+                    pickupCryptoContainer.dataset.rendered = '1';
+                }
+            }
+
+            function requirePickupOrToast(type) {
+                const val = (type === 'qris') ? selectedPickupQris : selectedPickupCrypto;
+                if (!val) {
+                    toast('Please choose a pickup time first');
+                    return false;
+                }
+                return true;
+            }
+
+            // Note: ensure pickup sections are rendered when entering the panels via our navigation
 
             // Init
             load();
