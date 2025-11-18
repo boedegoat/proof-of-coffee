@@ -297,13 +297,13 @@
             <button id="qrisBackBtn" class="text-sm text-[#605A57] mb-6 hover:underline">← Back to
                 Payment</button>
 
-            <div class="payment-card text-center">
+            <div class="payment-card text-center rounded-2xl border border-[#E0DEDB] bg-white p-5 shadow-sm sm:p-8">
                 <h2 class="text-3xl font-semibold text-[#37322F] mb-1">Scan QR Code</h2>
                 <p class="text-sm text-[#605A57] mb-6">Gunakan aplikasi e-wallet kamu untuk scan & bayar</p>
 
                 <div class="qr-box mb-6">
                     <img src="{{ asset('images/qris.png') }}" alt="QRIS Code"
-                        class="max-w-sm mx-auto max-h-full rounded-xl object-contain" loading="lazy">
+                        class="max-w-sm mx-auto max-h-full w-full rounded-xl object-contain" loading="lazy">
                 </div>
 
                 <div class="crypto-card mb-6">
@@ -360,7 +360,7 @@
             <button id="cryptoBackBtn" class="text-sm text-[#605A57] mb-6 hover:underline">← Back to
                 Payment</button>
 
-            <div class="payment-card">
+            <div class="payment-card rounded-2xl border border-[#E0DEDB] bg-white p-5 shadow-sm sm:p-8">
                 <h2 class="text-3xl font-semibold text-[#37322F] mb-4">Crypto Payment</h2>
 
                 <div class="mb-4">

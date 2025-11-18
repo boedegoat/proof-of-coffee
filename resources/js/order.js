@@ -822,7 +822,7 @@
             detail: "13:00 – 16:00",
             date: "2025-11-21",
             start: 13,
-            end: 17,
+            end: 16,
         },
         {
             id: "sat-29",
@@ -908,12 +908,16 @@
 
         const timeTitle = document.createElement("div");
         timeTitle.className = "text-sm font-medium text-[#37322F] my-2";
-        timeTitle.textContent = "Choose time";
+        timeTitle.textContent = "Choose pickup time";
         wrap.appendChild(timeTitle);
 
         const timeRow = document.createElement("div");
-        timeRow.className = "flex items-center gap-2";
+        timeRow.className = "flex flex-col gap-2";
         wrap.appendChild(timeRow);
+
+        const timeControls = document.createElement("div");
+        timeControls.className = "flex flex-col gap-2";
+        timeRow.appendChild(timeControls);
 
         const nowLabel = document.createElement("label");
         nowLabel.className =
@@ -925,9 +929,10 @@
         nowInput.checked = true;
         nowInput.className = "sr-only";
         nowInput.addEventListener("change", () => {
+            if (!nowInput.checked) return;
             state.time = "Now";
             state.customTime = "";
-            customTimeInput.value = "";
+            hideTimePanel();
             updateTimeUI();
             emit();
         });
@@ -935,24 +940,174 @@
         const nowText = document.createElement("span");
         nowText.textContent = "Now";
         nowLabel.appendChild(nowText);
-        timeRow.appendChild(nowLabel);
+        timeControls.appendChild(nowLabel);
 
-        const customTimeInput = document.createElement("input");
-        customTimeInput.type = "time";
-        const customTimeBaseClass =
-            "flex-1 rounded-lg border border-[#E0DEDB] px-3 py-2 text-sm text-[#2F241E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F] transition";
-        customTimeInput.className = customTimeBaseClass;
-        customTimeInput.addEventListener("input", () => {
-            state.customTime = customTimeInput.value;
-            state.time = state.customTime ? "Custom" : "Now";
+        const timePickerWrap = document.createElement("div");
+        timePickerWrap.className = "flex-1 relative w-full";
+        timeControls.appendChild(timePickerWrap);
+
+        const timePickerButtonBase =
+            "flex w-full shrink-0 items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F] transition";
+        const timePickerButton = document.createElement("button");
+        timePickerButton.type = "button";
+        timePickerButton.className = `${timePickerButtonBase} border-[#E0DEDB] bg-white text-[#6C625B]`;
+        timePickerButton.setAttribute("aria-haspopup", "listbox");
+        timePickerButton.setAttribute("aria-expanded", "false");
+        const timePickerButtonLabel = document.createElement("span");
+        timePickerButtonLabel.className = "flex-1 text-left";
+        timePickerButtonLabel.textContent = "Choose custom pickup time";
+        const timePickerButtonIcon = document.createElement("span");
+        timePickerButtonIcon.className = "text-[#8C7C73]";
+        timePickerButtonIcon.innerHTML =
+            '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>';
+        timePickerButton.appendChild(timePickerButtonLabel);
+        timePickerButton.appendChild(timePickerButtonIcon);
+        timePickerWrap.appendChild(timePickerButton);
+
+        const timeOptionsPanel = document.createElement("div");
+        timeOptionsPanel.className =
+            "hidden absolute left-0 right-0 z-10 mt-2 max-h-60 overflow-y-auto rounded-2xl border border-[#E0DEDB] bg-white p-3 shadow-xl";
+        timePickerWrap.appendChild(timeOptionsPanel);
+
+        const timeHint = document.createElement("p");
+        timeHint.className = "text-xs text-[#6C625B]";
+        timeHint.textContent =
+            "Select “Now” for instant pickup on the same day or pick a time slot below.";
+        timeRow.appendChild(timeHint);
+
+        let outsideHandler = null;
+
+        function getActiveSchedule() {
+            return (
+                pickupSchedule.find((slot) => slot.id === state.scheduleId) ||
+                pickupSchedule[0] ||
+                null
+            );
+        }
+
+        function updateTimeHint() {
+            const schedule = getActiveSchedule();
+            if (!schedule) {
+                timeHint.textContent =
+                    "Select “Now” for instant pickup on the same day or pick a time slot below.";
+                return;
+            }
+            const startLabel = String(schedule.start ?? 9).padStart(2, "0");
+            const endLabel = String(schedule.end ?? 17).padStart(2, "0");
+            timeHint.textContent = `Select “Now” for instant pickup on the same day, or choose a pre-order slot between ${startLabel}:00 – ${endLabel}:00.`;
+        }
+
+        function hideTimePanel() {
+            timeOptionsPanel.classList.add("hidden");
+            timePickerButton.setAttribute("aria-expanded", "false");
+            if (outsideHandler) {
+                document.removeEventListener("click", outsideHandler, true);
+                outsideHandler = null;
+            }
+        }
+
+        function showTimePanel() {
+            populateTimeOptions();
+            timeOptionsPanel.classList.remove("hidden");
+            timePickerButton.setAttribute("aria-expanded", "true");
+            if (!outsideHandler) {
+                outsideHandler = (event) => {
+                    if (!timePickerWrap.contains(event.target)) {
+                        hideTimePanel();
+                    }
+                };
+                setTimeout(() => {
+                    document.addEventListener("click", outsideHandler, true);
+                }, 0);
+            }
+        }
+
+        function selectCustomTime(value) {
+            state.customTime = value;
+            state.time = "Custom";
+            nowInput.checked = false;
+            hideTimePanel();
             updateTimeUI();
             emit();
+        }
+
+        let manualTimeInput = null;
+
+        function populateTimeOptions() {
+            const schedule = getActiveSchedule();
+            const startHour = schedule?.start ?? 9;
+            const endHour = schedule?.end ?? 17;
+            const slots = makeHourSlots(startHour, endHour).slice(1);
+            timeOptionsPanel.innerHTML = "";
+            if (!slots.length) {
+                const emptyMsg = document.createElement("p");
+                emptyMsg.className = "text-sm text-[#6C625B]";
+                emptyMsg.textContent = "No time slots available for this day.";
+                timeOptionsPanel.appendChild(emptyMsg);
+                return;
+            }
+            const grid = document.createElement("div");
+            grid.className = "grid grid-cols-2 gap-2 sm:grid-cols-3";
+            timeOptionsPanel.appendChild(grid);
+            slots.forEach((slot) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                const isActive = state.customTime === slot;
+                btn.className =
+                    "rounded-lg border px-3 py-2 text-sm font-medium transition " +
+                    (isActive
+                        ? "border-[#37322F] bg-[#FBFAF9] text-[#2F241E] shadow-inner"
+                        : "border-[#E0DEDB] bg-white text-[#4A3F36] hover:bg-[#F7F4F1]");
+                btn.textContent = slot;
+                btn.addEventListener("click", () => selectCustomTime(slot));
+                grid.appendChild(btn);
+            });
+
+            const customWrap = document.createElement("div");
+            customWrap.className =
+                "mt-3 border-t border-[#F0E9E2] pt-3 space-y-2 text-left";
+            timeOptionsPanel.appendChild(customWrap);
+
+            const customLabel = document.createElement("p");
+            customLabel.className = "text-xs font-semibold text-[#2F241E]";
+            customLabel.textContent = "Need a specific time?";
+            customWrap.appendChild(customLabel);
+
+            const customHelp = document.createElement("p");
+            customHelp.className = "text-[11px] text-[#8C7C73]";
+            customHelp.textContent = "Enter HH:MM below (24h format).";
+            customWrap.appendChild(customHelp);
+
+            manualTimeInput = document.createElement("input");
+            manualTimeInput.type = "time";
+            manualTimeInput.className =
+                "w-full rounded-lg border border-[#E0DEDB] px-3 py-2 text-sm text-[#2F241E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C37D4F]";
+            manualTimeInput.placeholder = "13:30";
+            manualTimeInput.inputMode = "numeric";
+            manualTimeInput.pattern = "[0-9]{2}:[0-9]{2}";
+            manualTimeInput.value =
+                state.customTime && state.customTime !== "Now"
+                    ? state.customTime
+                    : "";
+            manualTimeInput.addEventListener("input", () => {
+                const raw = manualTimeInput.value;
+                if (!raw) {
+                    return;
+                }
+                selectCustomTime(raw);
+            });
+            customWrap.appendChild(manualTimeInput);
+        }
+
+        timePickerButton.addEventListener("click", () => {
+            const isHidden = timeOptionsPanel.classList.contains("hidden");
+            if (isHidden) showTimePanel();
+            else hideTimePanel();
         });
-        timeRow.appendChild(customTimeInput);
 
         function styleChip(labelEl, checked) {
             labelEl.className =
-                "inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors shrink-0 " +
+                "inline-flex w-full items-center justify-center rounded-full border px-3 py-1.5 text-sm font-medium transition-colors shrink-0 " +
                 (checked
                     ? "border-[#37322F] bg-[#F7F4F1] text-[#2F241E] shadow-inner"
                     : "border-[#E0DEDB] text-[#4A3F36] bg-white hover:bg-[#F7F4F1]");
@@ -962,13 +1117,18 @@
             const usingNow = !state.customTime;
             styleChip(nowLabel, usingNow);
             if (usingNow) {
-                customTimeInput.className = customTimeBaseClass;
+                timePickerButton.className = `${timePickerButtonBase} border-[#E0DEDB] bg-white text-[#6C625B]`;
+                timePickerButtonLabel.textContent = "Choose custom pickup time";
             } else if (state.customTime) {
-                customTimeInput.className =
-                    customTimeBaseClass +
-                    " border-[#37322F] ring-1 ring-[#37322F] bg-[#FBFAF9]";
+                timePickerButton.className = `${timePickerButtonBase} border-[#37322F] bg-[#FBFAF9] text-[#2F241E] font-semibold shadow-inner`;
+                timePickerButtonLabel.textContent = state.customTime;
+            }
+            if (manualTimeInput && manualTimeInput.value !== state.customTime) {
+                manualTimeInput.value =
+                    state.customTime && !usingNow ? state.customTime : "";
             }
         }
+        updateTimeHint();
 
         function renderDayOptions() {
             if (!pickupDaySelectorEnabled || !dayGrid) return;
@@ -987,9 +1147,12 @@
                     state.customDate = "";
                     if (customDateInput) customDateInput.value = "";
                     state.time = "Now";
-                    if (customDateWrap) customDateWrap.style.display = "none";
+                    state.customTime = "";
+                    nowInput.checked = true;
+                    hideTimePanel();
                     renderDayOptions();
                     updateTimeUI();
+                    updateTimeHint();
                     emit();
                 });
                 label.appendChild(input);
@@ -1011,8 +1174,12 @@
                 customInput.addEventListener("change", () => {
                     state.scheduleId = "custom";
                     customDateWrap.style.display = "block";
+                    state.customTime = "";
+                    nowInput.checked = true;
+                    hideTimePanel();
                     renderDayOptions();
                     updateTimeUI();
+                    updateTimeHint();
                     emit();
                 });
                 customLabel.appendChild(customInput);

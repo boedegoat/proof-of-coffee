@@ -28,14 +28,16 @@
             <div class="rounded-2xl border border-[#E0DEDB] bg-white p-5 space-y-3">
                 <p class="text-xs uppercase tracking-[0.2em] text-[#8C7C73]">Your Wallet</p>
                 @if ($userAddress)
-                    <div class="flex flex-col gap-2">
+                    <div class="flex flex-col gap-3">
                         <p class="text-sm text-[#6C625B]">Wallet address:</p>
-                        <div class="flex items-center gap-3">
-                            <code class="text-sm font-mono bg-[#F7F4F1] px-3 py-1 rounded-xl text-[#37322F]">
-                                {{ $userAddress }}
-                            </code>
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                            <div class="w-full overflow-x-auto rounded-xl border border-[#E0DEDB] bg-[#F7F4F1] px-3 py-1">
+                            <code class="block text-sm font-mono text-[#37322F] break-all md:whitespace-nowrap">
+                                    {{ $userAddress }}
+                                </code>
+                            </div>
                             <button type="button" onclick="navigator.clipboard.writeText('{{ $userAddress }}')"
-                                class="rounded-full border border-[#E0DEDB] px-3 py-1 text-xs text-[#37322F] hover:bg-[#F7F4F1]">Copy</button>
+                                class="rounded-full border border-[#E0DEDB] px-3 py-1 text-xs text-[#37322F] hover:bg-[#F7F4F1] sm:w-auto w-full text-center">Copy</button>
                         </div>
                         <a href="{{ $userExplorerUrl }}" target="_blank"
                             class="inline-flex items-center gap-1 text-sm text-[#37322F] underline decoration-dotted">
@@ -51,22 +53,26 @@
                 <p class="text-xs uppercase tracking-[0.2em] text-[#8C7C73]">Contracts</p>
 
                 <div class="space-y-3">
-                    <div class="flex flex-col gap-1">
+                    <div class="flex flex-col gap-2">
                         <p class="text-sm font-semibold text-[#2F241E]">PoC Vault (custodian)</p>
-                        <code class="text-sm font-mono bg-[#F7F4F1] px-3 py-1 rounded-xl text-[#37322F]">
-                            {{ $vaultAddress }}
-                        </code>
+                        <div class="w-full overflow-x-auto rounded-xl border border-[#E0DEDB] bg-[#F7F4F1] px-3 py-1">
+                            <code class="block text-sm font-mono text-[#37322F] break-all md:whitespace-nowrap">
+                                {{ $vaultAddress }}
+                            </code>
+                        </div>
                         <a href="https://arbiscan.io/address/{{ $vaultAddress }}" target="_blank"
                             class="text-xs text-[#37322F] underline decoration-dotted">Open on Arbiscan</a>
                         <p class="text-xs text-[#6C625B]">Handles rewards minting, PoC token burns when you redeem, and
                             peer-to-peer transfers.</p>
                     </div>
 
-                    <div class="flex flex-col gap-1">
+                    <div class="flex flex-col gap-2">
                         <p class="text-sm font-semibold text-[#2F241E]">PoC Token (ERC-20)</p>
-                        <code class="text-sm font-mono bg-[#F7F4F1] px-3 py-1 rounded-xl text-[#37322F]">
-                            {{ $tokenAddress }}
-                        </code>
+                        <div class="w-full overflow-x-auto rounded-xl border border-[#E0DEDB] bg-[#F7F4F1] px-3 py-1">
+                            <code class="block text-sm font-mono text-[#37322F] break-all md:whitespace-nowrap">
+                                {{ $tokenAddress }}
+                            </code>
+                        </div>
                         <a href="https://arbiscan.io/token/{{ $tokenAddress }}" target="_blank"
                             class="text-xs text-[#37322F] underline decoration-dotted">Open on Arbiscan</a>
                         <p class="text-xs text-[#6C625B]">ERC-20 token with 2 decimals (1 PoC = Rp 1). Minted

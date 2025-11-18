@@ -1,9 +1,6 @@
 @php
     use Illuminate\Support\Str;
     $formatCurrency = fn(int $value) => number_format($value, 0, ',', '.');
-    $truncateHash = fn(?string $hash) => $hash && strlen($hash) > 18
-        ? substr($hash, 0, 10) . '…' . substr($hash, -6)
-        : $hash ?? '—';
     $orderIdLabel = sprintf('#%05d', $order->id);
     $placedAt = optional($order->created_at)->timezone('Asia/Jakarta')->format('d M Y, H:i');
     $pickupAt = optional($order->pickup_at)->timezone('Asia/Jakarta');
@@ -179,30 +176,42 @@
                             </div>
                         </div>
                         @if ($order->transaction_hash)
-                            <div class="text-xs text-[#6C625B]">
-                                tx hash:
-                                <a href="https://arbiscan.io/tx/{{ $order->transaction_hash }}" target="_blank"
-                                    class="text-[#2563EB] underline decoration-dotted break-all">
-                                    {{ $truncateHash($order->transaction_hash) }}
-                                </a>
+                            <div class="text-xs text-[#6C625B] space-y-1">
+                                <span>tx hash:</span>
+                                <div
+                                    class="w-full overflow-x-auto rounded-xl border border-[#E0DEDB] bg-[#F7F4F1] px-3 py-1">
+                                    <a href="https://arbiscan.io/tx/{{ $order->transaction_hash }}" target="_blank"
+                                        class="block font-mono text-[#2563EB] underline decoration-dotted break-all md:whitespace-nowrap"
+                                        title="{{ $order->transaction_hash }}">
+                                        {{ $order->transaction_hash }}
+                                    </a>
+                                </div>
                             </div>
                         @endif
                         @if ($order->poc_burn_tx_hash)
-                            <div class="text-xs text-[#6C625B]">
-                                use PoC tx hash:
-                                <a href="https://arbiscan.io/tx/{{ $order->poc_burn_tx_hash }}" target="_blank"
-                                    class="text-[#2563EB] underline decoration-dotted break-all">
-                                    {{ $truncateHash($order->poc_burn_tx_hash) }}
-                                </a>
+                            <div class="text-xs text-[#6C625B] space-y-1">
+                                <span>use PoC tx hash:</span>
+                                <div
+                                    class="w-full overflow-x-auto rounded-xl border border-[#E0DEDB] bg-[#F7F4F1] px-3 py-1">
+                                    <a href="https://arbiscan.io/tx/{{ $order->poc_burn_tx_hash }}" target="_blank"
+                                        class="block font-mono text-[#2563EB] underline decoration-dotted break-all md:whitespace-nowrap"
+                                        title="{{ $order->poc_burn_tx_hash }}">
+                                        {{ $order->poc_burn_tx_hash }}
+                                    </a>
+                                </div>
                             </div>
                         @endif
                         @if ($order->poc_mint_tx_hash)
-                            <div class="text-xs text-[#6C625B]">
-                                reward mint tx:
-                                <a href="https://arbiscan.io/tx/{{ $order->poc_mint_tx_hash }}" target="_blank"
-                                    class="text-[#2563EB] underline decoration-dotted break-all">
-                                    {{ $truncateHash($order->poc_mint_tx_hash) }}
-                                </a>
+                            <div class="text-xs text-[#6C625B] space-y-1">
+                                <span>reward mint tx:</span>
+                                <div
+                                    class="w-full overflow-x-auto rounded-xl border border-[#E0DEDB] bg-[#F7F4F1] px-3 py-1">
+                                    <a href="https://arbiscan.io/tx/{{ $order->poc_mint_tx_hash }}" target="_blank"
+                                        class="block font-mono text-[#2563EB] underline decoration-dotted break-all md:whitespace-nowrap"
+                                        title="{{ $order->poc_mint_tx_hash }}">
+                                        {{ $order->poc_mint_tx_hash }}
+                                    </a>
+                                </div>
                             </div>
                         @endif
                         @if ($order->payment_proof)
@@ -213,7 +222,7 @@
                                 }
                             @endphp
                             <a href="{{ $paymentProofUrl }}" target="_blank"
-                                class="inline-flex items-center gap-2 rounded-full border border-[#E0DEDB] px-4 py-2 text-sm font-medium text-[#37322F] hover:bg-[#F7F4F1]">
+                                class="inline-flex items-center gap-2 rounded-full border border-[#E0DEDB] px-4 py-2 text-sm font-medium text-[#37322F] hover:bg-[#F7F4F1] break-all text-left">
                                 <span>View payment proof</span>
                             </a>
                         @endif
