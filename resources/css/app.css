@@ -110,10 +110,10 @@ text-wrap: pretty;
 
 /* Added explicit font loading optimization */
 @supports (font-display: swap) {
-@font-face {
-    font-family: "Instrument Serif";
-    font-display: swap;
-}
+    @font-face {
+        font-family: "Instrument Serif";
+        font-display: swap;
+    }
 }
 
 .mix-blend-multiply {
@@ -123,3 +123,4 @@ text-wrap: pretty;
 .backdrop-blur-custom {
     backdrop-filter: blur(8.25px);
 }
+

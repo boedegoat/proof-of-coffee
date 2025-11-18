@@ -31,7 +31,7 @@
                 </div>
 
                 {{-- GitHub --}}
-                <div class="w-6 h-6 relative overflow-hidden">
+                {{-- <div class="w-6 h-6 relative overflow-hidden">
                     <a href="#" target="_blank"
                         class="group w-6 h-6 left-0 top-0 absolute flex items-center justify-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="group-hover:stroke-[rgba(73,66,61,0.90)]"
@@ -43,7 +43,7 @@
                             <path d="M9 18c-4.51 2-5-2-7-2" />
                         </svg>
                     </a>
-                </div>
+                </div> --}}
 
                 {{-- Email --}}
                 <div class="flex gap-4">
@@ -68,7 +68,7 @@
         <div
             class="self-stretch p-4 md:p-8 flex flex-col sm:flex-row flex-wrap justify-start sm:justify-between items-start gap-6 md:gap-8">
             {{-- Company Column --}}
-            <div class="flex flex-col justify-start items-start gap-3 flex-1 min-w-[120px]">
+            {{-- <div class="flex flex-col justify-start items-start gap-3 flex-1 min-w-[120px]">
                 <div class="text-[rgba(73,66,61,0.50)] text-sm font-medium leading-5 font-sans">Company</div>
                 <div class="flex flex-col justify-center items-start gap-2">
                     <div
@@ -84,7 +84,7 @@
                         class="text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                         Brand</div>
                 </div>
-            </div>
+            </div> --}}
 
             {{-- Resources Column --}}
             <div class="flex flex-col justify-start items-start gap-3 flex-1 min-w-[150px]">
@@ -93,12 +93,15 @@
                     <a href="/terms-and-conditions"
                         class="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                         Terms & Conditions</a href="#">
-                    <a href="#"
+                    <a href="{{ route('blockchain') }}"
+                        class="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
+                        Transparancy</a href="#">
+                    {{-- <a href="#"
                         class="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
                         Community</a href="#">
                     <a href="#"
                         class="self-stretch text-[#49423D] text-sm font-normal leading-5 font-sans cursor-pointer hover:text-[#37322F] transition-colors">
-                        Support</a href="#">
+                        Support</a href="#"> --}}
                 </div>
             </div>
         </div>

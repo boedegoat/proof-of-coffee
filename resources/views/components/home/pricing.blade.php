@@ -118,7 +118,7 @@
                         </div>
 
                         {{-- Order Button --}}
-                        <a href="#"
+                        <a href="/order"
                             class="self-stretch px-4 py-[10px] relative bg-[#37322F] shadow-[0px_2px_4px_rgba(55,50,47,0.12)] overflow-hidden rounded-[99px] flex justify-center items-center">
                             <div
                                 class="w-full h-[41px] absolute left-0 top-[-0.5px] bg-gradient-to-b from-[rgba(255,255,255,0.20)] to-[rgba(0,0,0,0.10)] mix-blend-multiply">
