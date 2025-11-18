@@ -28,6 +28,7 @@ services:
 
   php-fpm:
     # For the php-fpm service, we will create a custom image to install the necessary PHP extensions and setup proper permissions.
+    command: ["php-fpm"]
     build:
       context: .
       dockerfile: ./docker/common/php-fpm/Dockerfile
