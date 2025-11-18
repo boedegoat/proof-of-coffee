@@ -49,7 +49,7 @@
                                 {{ ucfirst($order->status) }}
                             </span>
                         </div>
-                        <div class="flex items-center gap-3">
+                        <div class="flex flex-col gap-4 md:flex-row md:items-center md:gap-3">
                             @foreach ($statusSteps as $step)
                                 @php
                                     $state = $order->status;
@@ -58,7 +58,8 @@
                                         array_search($step['key'], array_column($statusSteps, 'key')) <
                                         array_search($state, array_column($statusSteps, 'key'));
                                 @endphp
-                                <div class="flex items-center gap-3 flex-1">
+                                <div
+                                    class="flex flex-col gap-2 flex-1 rounded-2xl border border-[#F0E9E2] p-3 md:flex-row md:items-center md:gap-3 md:border-0 md:p-0">
                                     <div
                                         class="h-10 w-10 rounded-full flex items-center justify-center text-sm font-semibold {{ $isPast || $isCompleted ? 'bg-[#37322F] text-white' : 'bg-[#EFE9E2] text-[#8C7C73]' }}">
                                         {{ $loop->iteration }}
@@ -217,7 +218,10 @@
                         @if ($order->payment_proof)
                             @php
                                 $paymentProofUrl = $order->payment_proof;
-                                if ($paymentProofUrl && !Str::startsWith($paymentProofUrl, ['http://', 'https://', '//'])) {
+                                if (
+                                    $paymentProofUrl &&
+                                    !Str::startsWith($paymentProofUrl, ['http://', 'https://', '//'])
+                                ) {
                                     $paymentProofUrl = asset($paymentProofUrl);
                                 }
                             @endphp

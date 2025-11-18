@@ -51,6 +51,15 @@ class Navbar extends Component
                     "icon" => "orders",
                 ],
             ];
+
+            $isAdmin = (bool) ($user->is_admin ?? false);
+            if ($isAdmin) {
+                $this->menuLinks[] = [
+                    "label" => "Queue",
+                    "href" => route("queue"),
+                    "icon" => "queue",
+                ];
+            }
         }
     }
 

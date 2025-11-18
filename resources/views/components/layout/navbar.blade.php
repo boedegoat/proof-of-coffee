@@ -168,6 +168,15 @@
                                             <path d="M9 12h6" />
                                             <path d="M9 16h4" />
                                         </svg>
+                                    @elseif ($link['icon'] === 'queue')
+                                        <svg class="w-4 h-4 text-[#8C7C73]" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                            stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M3 6h18" />
+                                            <path d="M3 12h14" />
+                                            <path d="M3 18h10" />
+                                            <path d="m17 16 4 2-4 2" />
+                                        </svg>
                                     @endif
                                     <span>{{ $link['label'] }}</span>
                                 </a>
