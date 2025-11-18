@@ -11,7 +11,7 @@ class WelcomeController extends Controller
         $user = $request->user();
 
         if ($user->name !== 'guest' && ! empty($user->phone_number)) {
-            return redirect()->route('orders.history');
+            return redirect()->route('order');
         }
 
         return view('pages.welcome', compact('user'));
