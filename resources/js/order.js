@@ -289,7 +289,7 @@
                 const errorMessage =
                     (data?.errors && Object.values(data.errors)?.[0]?.[0]) ||
                     data?.message ||
-                    "Unable to place order";
+                    "Unable to place order. Please try again";
                 throw new Error(errorMessage);
             }
             cart = [];
